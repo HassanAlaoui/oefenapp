@@ -33,6 +33,10 @@ input{min-height:44px;border:1px solid var(--line);border-radius:10px;background
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.coachbar{border:2px solid #c9e6f7;background:#f1f9fe;border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.niv{display:inline-block;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;vertical-align:middle}
+.cotip{background:#fff;border:1px dashed #4fb3e8;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px}.cotip ol{margin:4px 0 0;padding-left:20px}
+.coachcard{border:2px solid var(--sky)}
 </style>
 </head>
 <body>
@@ -163,6 +167,7 @@ input{min-height:44px;border:1px solid var(--line);border-radius:10px;background
   <p class="mut small" style="margin:0 0 8px">De app leest een woord en een zin voor. Jij typt het woord. Zet het geluid aan.</p>
   <div class="choose"><button class="tb" id="dicteego" type="button"><b>Dictee</b><span>15 woorden · lastige woorden en werkwoorden</span></button></div>
   <div class="quiz card" id="quiz" hidden></div>
+  <div id="coach"></div>
   <div id="zwak"></div>
   <div id="vaard"></div>
  </div>
@@ -749,7 +754,7 @@ function finishDictee(){try{window.speechSynthesis&&speechSynthesis.cancel()}cat
  '<div class="row">'+(wrong.length?'<button type="button" class="go" id="dopnieuw" data-w="'+esc(wrong.map(r=>r.w).join('|'))+'">Oefen deze woorden nog eens</button>':'')+'<button type="button" id="dicteego2">Nieuw dictee</button><button type="button" id="sluit">Sluiten</button></div>';
  $('#resultaat').scrollIntoView({behavior:'smooth',block:'start'})}
 function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
-function renderQ(){stopTick();const it=Q.items[Q.i],n=Q.items.length,r=Q.res[Q.i];
+function renderQ(){stopTick();const it=Q.items[Q.i],n=Q.n||Q.items.length,r=Q.res[Q.i];
  const first=it.txt!==undefined&&(Q.i===0||Q.items[Q.i-1].txt!==it.txt);
  const txt=it.txt!==undefined?'<div class="txt"><h3>'+esc(TXT[it.txt].t)+'</h3>'+TXT[it.txt].p.map(p=>/^</.test(p)?p:'<p>'+esc(p)+'</p>').join('')+'</div>':'';
  const lim=r?null:limitFor(it,first);
@@ -863,7 +868,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.oef){startToets(null,b.dataset.oef.split(','));return}
  if(b.classList.contains('opt')){answer(Number(b.dataset.o));return}
  if(b.dataset.clock){S.clock=b.dataset.clock;renderGame();saveState();return}
- if(b.id==='next'){if(Q.i===Q.items.length-1)finish();else{Q.i++;renderQ()}return}
+ if(b.id==='next'){if(Q.coach&&Q.i===Q.items.length-1&&Q.items.length<Q.n)coachNext();if(Q.i===Q.items.length-1)finish();else{Q.i++;renderQ()}return}
   if(b.id==='stop'){stopTick();Q=null;$('#quiz').hidden=true;return}
  if(b.id==='sluit'){S.showLast=false;$('#resultaat').hidden=true;return}
  if(b.dataset.k){const k=b.dataset.k;draft[k]=Math.max(0,draft[k]+Number(b.dataset.d));$('#in'+k).value=draft[k];return}
@@ -903,7 +908,7 @@ async function renderOuders(){const el=$('#ouders');
  el.innerHTML='<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0">Voortgang van '+esc(naam())+'</h2><button type="button" id="ouderdicht">Ouderpagina sluiten</button></div>'+
  '<div class="kpis">'+kpi('Gewogen indicatie',nl(w,1),nt?'nog '+nl(nt.v-w,1)+' tot '+nt.n:'boven vwo-grens','var(--or)')+kpi('Deze week',ws.n+' toetsen',ws.min+' minuten op '+ws.days+' dagen')+kpi('Dagen op rij',streak(),nl(S.xp)+' XP · level '+(level(S.xp).i+1),'var(--ok)')+'</div>'+
  '<div class="kpis">'+['r','l','t'].map(k=>{const ts=S.tests.filter(t=>t.v===k);const last=ts.slice(-1)[0];return kpi(VAK[k].n,nl(est(k),1),(last?'laatste toets '+last.pct+'%':'nog geen toets')+' · doel '+VAK[k].lvl+' = 80','var(--'+k+')')}).join('')+'</div>'+
- ouderAandacht()+ouderFocus()+
+ ouderAandacht()+(window.ouderCoach?ouderCoach():'')+ouderFocus()+
  '<h2 style="margin-top:18px">Rapporten na elke toets</h2>'+(REPS.length?REPS.map((r,i)=>'<details class="card" style="margin-bottom:8px;padding:10px 14px"><summary style="font-size:16px">'+new Date(r.created_at).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' · '+VAK[r.vak].n+' · <b>'+r.pct+'%</b> ('+r.goed+'/'+r.totaal+') · '+r.minuten+' min</summary><pre style="white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;margin:8px 0">'+esc(reportText(r))+'</pre><div class="row" style="margin-top:4px"><a class="go" style="display:inline-grid;place-items:center;text-decoration:none;min-height:44px;border-radius:12px;padding:0 16px" href="https://wa.me/?text='+encodeURIComponent(reportText(r))+'" target="_blank" rel="noopener">Delen via WhatsApp</a><a style="display:inline-grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 16px;color:inherit;text-decoration:none" href="mailto:?subject='+encodeURIComponent('Oefenrapport '+naam())+'&body='+encodeURIComponent(reportText(r))+'">Mailen</a><button type="button" data-copy="'+i+'">Kopiëren</button></div></details>').join(''):'<p class="mut">Nog geen rapporten. Na de volgende toets verschijnt hier automatisch een rapport.</p>')+
  ouderGids()+
  '<details style="margin-top:16px"><summary>Instellingen</summary><div class="row"><label class="small">Naam van het kind <input id="knaam" value="'+esc(S.naam||'')+'" style="width:180px"></label><button type="button" id="naamsave">Opslaan</button></div>'+
@@ -937,6 +942,116 @@ async function boot(){renderAll();showResult();
  const {data:{session}}=await SB.auth.getSession();
  if(!session){$('#login').hidden=false;return}
  UID=session.user.id;await pull();route()}
+/* ================= Slimme coach: adaptief oefenen =================
+   Per vaardigheid een niveau (theta, logit-schaal) dat na elk antwoord bijwerkt (Elo/Rasch).
+   Kans op goed = 1/(1+e^-(theta - b)); b = moeilijkheid van de vraag.
+   De coach kiest steeds een vraag met ongeveer 70% kans op goed: niet te makkelijk, niet te moeilijk. */
+(function(){
+const SIG=x=>1/(1+Math.exp(-x));
+const BLV={'1F':-0.5,'2F':0,'1S':0.3,'U':1.0};
+const NIV=t=>t<-0.4?{k:'op',n:'Opbouwen',c:'#e0632d'}:t<0.9?{k:'ko',n:'Op koers',c:'#1f7ab8'}:{k:'ui',n:'Uitdaging',c:'#1f7a4a'};
+window.COACH_NIV=NIV;
+function ai(){S.ai=S.ai||{};return S.ai}
+function th(k){const A=ai();if(!A[k]){const h=(S.sk||{})[k]||[];const pc=(h.reduce((a,b)=>a+b,0)+1)/(h.length+2);A[k]={t:Math.max(-2,Math.min(2,Math.log(pc/(1-pc)))),n:h.length}}return A[k]}
+window.coachTheta=th;
+function upd(k,b,ok,w){if(!k||!SK[k])return;const r=th(k);const p=SIG(r.t-b),K=Math.max(0.18,0.7/Math.sqrt(1+r.n/4))*(w||1);r.t=Math.max(-3,Math.min(3.5,r.t+K*((ok?1:0)-p)));r.n++}
+window.coachUpdate=upd;
+const bOf=it=>it.ch?BLV.U:(BLV[it.lvl]!==undefined?BLV[it.lvl]:0);
+
+/* ---------- uitdagingsopgaven (meerstaps, 1S-niveau) ---------- */
+const f2=x=>Math.round(x*1000)/1000;
+const frac=(a,b)=>{const g=gcd(a,b);a/=g;b/=g;return b===1?String(a):a+'/'+b};
+const uu=(h,m)=>String(h%24).padStart(2,'0')+':'+String(m).padStart(2,'0');
+const UGEN=[
+['procenten',()=>{const p=pick([40,60,80,120,160,200]),k=pick([10,20,25,50]),a=p*(1-k/100),c=a*0.9;return mc('Een jas kost '+eur(p)+'. In de uitverkoop krijg je eerst '+k+'% korting. Bij de kassa gaat er van die nieuwe prijs nog eens 10% af. Wat betaal je?',eur(c),[eur(p*(1-(k+10)/100)),eur(a),eur(p*0.9)],'Twee stappen. Eerst '+k+'% van '+eur(p)+' eraf: '+eur(a)+'. Dan 10% van '+eur(a)+' eraf: '+eur(a)+' − '+eur(a*0.1)+' = '+eur(c)+'. Je mag de procenten niet zomaar optellen.','Verhoudingen','1S')}],
+['procenten',()=>{const a=pick([200,240,250,400,500,800]),p=pick([5,10,15,20,25,40]),b=a*(1+p/100);return mc('Vorig jaar zaten er '+a+' leerlingen op school. Nu zijn het er '+nl(b)+'. Met hoeveel procent is het aantal gegroeid?',p+'%',[nl(b-a)+'%',Math.round((b-a)/b*100)+'%',(p+5)+'%'],'De groei is '+nl(b)+' − '+a+' = '+nl(b-a)+'. Vergelijk dat met het oude aantal ('+a+' = 100%): '+nl(b-a)+' : '+a+' × 100 = '+p+'%.','Verhoudingen','1S')}],
+['breuken',()=>{const P=pick([[2,3],[3,4],[2,5],[3,5],[4,5],[3,8],[5,6],[4,6]]),b=P[0],d=P[1],a=R(1,b-1),c=R(1,d-1),n=a*d+c*b,m=b*d;return mc('Ilse eet '+a+'/'+b+' deel van een pizza, haar broer eet '+c+'/'+d+' deel van een even grote pizza. Hoeveel pizza eten ze samen?',frac(n,m),[(a+c)+'/'+(b+d),frac(n+1,m),(a+c)+'/'+m],'Maak de noemers gelijk: '+a+'/'+b+' = '+(a*d)+'/'+m+' en '+c+'/'+d+' = '+(c*b)+'/'+m+'. Samen '+n+'/'+m+(frac(n,m)!==n+'/'+m?' = '+frac(n,m):'')+'. Tellers én noemers optellen is fout.','Verhoudingen','1S')}],
+['breuken',()=>{const b=pick([3,4,5]),a=R(1,b-1),d=pick([2,3,4]),c=R(1,d-1);return mc('Van een taart is nog '+a+'/'+b+' deel over. Tim eet '+c+'/'+d+' deel van wat er over is. Welk deel van de hele taart eet Tim?',frac(a*c,b*d),[frac(c,d),frac(a,b),frac(Math.abs(a*d-c*b)||1,b*d),(a+c)+'/'+(b+d)],'“'+c+'/'+d+' deel van '+a+'/'+b+'” betekent keer: '+c+'/'+d+' × '+a+'/'+b+' = '+(a*c)+'/'+(b*d)+(frac(a*c,b*d)!==(a*c)+'/'+(b*d)?' = '+frac(a*c,b*d):'')+'.','Verhoudingen','1S')}],
+['verhoudingstabel',()=>{const n1=pick([4,6,8]),g=n1*pick([50,75,100,125]),n2=pick([3,5,7,10,14].filter(x=>x!==n1)),c=g/n1*n2;return mc('Voor '+n1+' personen heb je '+g+' gram pasta nodig. Hoeveel gram heb je nodig voor '+n2+' personen?',nl(c)+' gram',[nl(g+(n2-n1))+' gram',nl(c+g/n1)+' gram',nl(g*n2)+' gram'],'Reken eerst uit wat 1 persoon nodig heeft: '+g+' : '+n1+' = '+nl(g/n1)+' gram. Voor '+n2+' personen: '+n2+' × '+nl(g/n1)+' = '+nl(c)+' gram.','Verhoudingen','1S')}],
+['schaal',()=>{const cm=R(12,98)/10,s=pick([20000,25000,50000]),km=f2(cm*s/100000);return mc('Op een kaart met schaal 1 : '+nl(s)+' is de afstand tussen twee dorpen '+nl(cm)+' cm. Hoeveel kilometer is dat in het echt?',nl(km)+' km',[nl(f2(km*10))+' km',nl(f2(km/10))+' km',nl(f2(cm*s/1000))+' km'],nl(cm)+' cm × '+nl(s)+' = '+nl(f2(cm*s))+' cm. Delen door 100 geeft meters: '+nl(f2(cm*s/100))+' m. Delen door 1000 geeft km: '+nl(km)+' km.','Verhoudingen','1S')}],
+['snelheid',()=>{const v=pick([60,80,90,120]),t=pick([0.75,1.25,1.5,1.75,2.5]),d=v*t,h=Math.floor(t),m=Math.round((t-h)*60);const fm=(H,M)=>(H?H+' uur'+(M?' en ':''):'')+(M?M+' minuten':'');return mc('Een trein rijdt gemiddeld '+v+' km per uur. Hoe lang doet hij over '+nl(d)+' km?',fm(h,m),[fm(h+1,m),fm(h,(m+30)%60||30),fm(h?h+2:2,m),fm(h,m===45?15:45)],'In 1 uur rijdt de trein '+v+' km, in een kwartier '+nl(v/4)+' km. '+nl(d)+' km is '+nl(d/(v/4))+' kwartier = '+fm(h,m)+'. Let op: 0,5 uur is 30 minuten, niet 50.','Verbanden','1S')}],
+['gemiddelde',()=>{let a,b,c,avg,x,g=0;do{a=R(5,9);b=R(4,9);c=R(5,10);avg=pick([6.5,7,7.5,8]);x=avg*4-a-b-c}while((x<3||x>10||x%1)&&g++<50);if(x<3||x>10||x%1){a=7;b=6;c=8;avg=7;x=7}return mc('Mila heeft voor vier toetsen gemiddeld een '+nl(avg)+'. Drie cijfers zijn '+a+', '+b+' en '+c+'. Welk cijfer had ze voor de vierde toets?',nl(x),[nl(avg),nl(x+1),nl(Math.round((a+b+c)/3*10)/10)],'Gemiddeld '+nl(avg)+' over 4 toetsen betekent samen 4 × '+nl(avg)+' = '+nl(avg*4)+' punten. De drie bekende samen: '+(a+b+c)+'. Het vierde cijfer: '+nl(avg*4)+' − '+(a+b+c)+' = '+nl(x)+'.','Verbanden','1S')}],
+['omtrek-opp',()=>{const a=R(8,14),b=R(6,10),c=R(2,a-4),d=R(2,b-3),x=a*b-c*d;return mc('Een tuin is een rechthoek van '+a+' m bij '+b+' m. In een hoek ligt een terras van '+c+' m bij '+d+' m. De rest is gras. Hoeveel m² gras is er?',x+' m²',[a*b+' m²',(a*b+c*d)+' m²',(2*(a+b))+' m²'],'Hele tuin: '+a+' × '+b+' = '+(a*b)+' m². Terras: '+c+' × '+d+' = '+(c*d)+' m². Gras: '+(a*b)+' − '+(c*d)+' = '+x+' m².','Meten','1S')}],
+['inhoud',()=>{const l=pick([40,50,60,80]),b=pick([20,30,40]),h=pick([30,40,50]),x=l*b*(h-10)/1000;return mc('Een aquarium is '+l+' cm lang, '+b+' cm breed en '+h+' cm hoog. Je vult het tot 10 cm onder de rand. Hoeveel liter water gaat erin?',nl(x)+' liter',[nl(l*b*h/1000)+' liter',nl(l*b*(h-10)/100)+' liter',nl(l*b*(h-10))+' liter'],'Het water is '+(h-10)+' cm hoog. Inhoud: '+l+' × '+b+' × '+(h-10)+' = '+nl(l*b*(h-10))+' cm³. 1 liter = 1000 cm³, dus '+nl(x)+' liter.','Meten','1S')}],
+['kommagetallen',()=>{const a=R(12,95),b=R(12,49),p=a*b/100;return mc(nl(a/10,1)+' × '+nl(b/10,1)+' =',nl(p),[nl(p*10),nl(p/10),nl((a+b)/10)],'Reken eerst zonder komma: '+a+' × '+b+' = '+nl(a*b)+'. Er staan samen 2 cijfers achter de komma, dus '+nl(p)+'. Controleer met schatten: ongeveer '+Math.round(a/10)+' × '+Math.round(b/10)+' = '+Math.round(a/10)*Math.round(b/10)+'.','Getallen','1S')}],
+['tijd',()=>{const h=R(17,20),m=pick([35,40,45,50,55]),dh=R(1,2),dm=pick([25,35,40,50]),tot=h*60+m+dh*60+dm,eh=Math.floor(tot/60),em=tot%60;return mc('Een film begint om '+uu(h,m)+' en duurt '+dh+' uur en '+dm+' minuten. Hoe laat is de film afgelopen?',uu(eh,em),[uu(h+dh,(m+dm)%100),uu(h+dh,em),uu(eh+1,em)],uu(h,m)+' + '+dh+' uur = '+uu(h+dh,m)+'. Dan nog '+dm+' minuten erbij: dat gaat over het hele uur heen, dus '+uu(eh,em)+'.','Meten','1S')}],
+['geld',()=>{const a=R(2,4),pa=pick([1.85,2.45,1.35]),b=R(2,3),pb=pick([0.95,0.65,1.15]),t=Math.round((a*pa+b*pb)*100)/100,c=Math.round((10-t)*100)/100;return mc('Je koopt '+a+' schriften van '+eur(pa)+' per stuk en '+b+' pennen van '+eur(pb)+' per stuk. Je betaalt met een briefje van € 10. Hoeveel wisselgeld krijg je?',eur(c),[eur(Math.round((10-a*pa)*100)/100),eur(t),eur(Math.round((10-pa-pb)*100)/100)],'Schriften: '+a+' × '+eur(pa)+' = '+eur(a*pa)+'. Pennen: '+b+' × '+eur(pb)+' = '+eur(b*pb)+'. Samen '+eur(t)+'. Wisselgeld: € 10 − '+eur(t)+' = '+eur(c)+'.','Getallen','1S')}],
+['formules',()=>{const k=R(4,15),i=pick([3.5,4,2.5]),p=pick([2.2,1.8,2.5]),t=Math.round((i+k*p)*100)/100;return mc('Een taxi kost '+eur(i)+' instapgeld plus '+eur(p)+' per kilometer. Een rit kost '+eur(t)+'. Hoeveel kilometer was de rit?',k+' km',[nl(Math.round(t/p*10)/10)+' km',(k+1)+' km',(k-1)+' km'],'Haal eerst het instapgeld eraf: '+eur(t)+' − '+eur(i)+' = '+eur(k*p)+'. Dat deel je door de prijs per km: '+eur(k*p)+' : '+eur(p)+' = '+k+' km.','Verbanden','1S')}],
+['rijen',()=>{if(R(0,1)){const s=R(1,4),r=[s];for(let i=0;i<4;i++)r.push(r[i]*2+1);return mc('Welk getal komt hierna? '+r.join(', ')+', …',nl(r[4]*2+1),[nl(r[4]*2),nl(r[4]+r[3]),nl(r[4]*2+2)],'Elk getal is het vorige keer 2, plus 1. Dus '+r[4]+' × 2 + 1 = '+(r[4]*2+1)+'.','Verbanden','1S')}const s=R(1,6),r=[s];for(let i=0;i<4;i++)r.push(r[i]+3+2*i);return mc('Welk getal komt hierna? '+r.join(', ')+', …',String(r[4]+11),[String(r[4]+9),String(r[4]+10),String(r[4]+13)],'Kijk naar de sprongen: +3, +5, +7, +9. De sprong wordt steeds 2 groter, dus nu +11: '+r[4]+' + 11 = '+(r[4]+11)+'.','Verbanden','1S')}],
+['getalbegrip',()=>{const a=-R(2,8),b=R(6,14),c=R(4,12),x=a+b-c;return mc('Om 7 uur ’s ochtends is het '+a+' °C. Tot de middag wordt het '+b+' graden warmer. ’s Avonds is het weer '+c+' graden kouder dan ’s middags. Hoe koud of warm is het ’s avonds?',x+' °C',[(-a+b-c)+' °C',(a+b+c)+' °C',(a-b+c)+' °C',(x+2)+' °C',(x-2)+' °C'],'Begin bij '+a+'. '+b+' warmer: '+a+' + '+b+' = '+(a+b)+'. Dan '+c+' kouder: '+(a+b)+' − '+c+' = '+x+' °C. Een getallenlijn helpt.','Getallen','1S')}],
+['maten',()=>{const km=pick([1.5,2.5,3.2,0.8]),m=pick([450,750,600]),dm=pick([1200,800,2500]),x=km*1000+m+dm/10;return mc('Sam loopt '+nl(km)+' km, daarna '+m+' m en dan nog '+nl(dm)+' dm. Hoeveel meter loopt hij in totaal?',nl(x)+' m',[nl(km*1000+m+dm)+' m',nl(km*100+m+dm/10)+' m',nl(km*1000+m+dm/100)+' m'],'Maak alles meters. '+nl(km)+' km = '+nl(km*1000)+' m. '+nl(dm)+' dm = '+nl(dm/10)+' m. Samen: '+nl(km*1000)+' + '+m+' + '+nl(dm/10)+' = '+nl(x)+' m.','Meten','1S')}],
+['delen',()=>{const p=pick([6,8,9,12]),k=R(90,190),x=Math.ceil(k/p);if(k%p===0)return mc('Voor een schoolreis moeten '+(k+1)+' kinderen met busjes. In elk busje passen '+p+' kinderen. Hoeveel busjes zijn er minstens nodig?',String(Math.ceil((k+1)/p)),[String(Math.floor((k+1)/p)),nl((k+1)/p,1),String(Math.ceil((k+1)/p)+1)],(k+1)+' : '+p+' = '+Math.floor((k+1)/p)+' rest '+((k+1)%p)+'. De kinderen die overblijven moeten ook mee, dus nog een busje erbij.','Getallen','1S');return mc('Voor een schoolreis moeten '+k+' kinderen met busjes. In elk busje passen '+p+' kinderen. Hoeveel busjes zijn er minstens nodig?',String(x),[String(Math.floor(k/p)),nl(k/p,1),String(x+1)],k+' : '+p+' = '+Math.floor(k/p)+' rest '+(k%p)+'. De kinderen die overblijven moeten ook mee, dus nog een busje erbij: '+x+'.','Getallen','1S')}],
+['bewerkingen',()=>{const a=R(30,60),b=R(3,8),c=R(3,7),d=pick([4,5,6]),e=d*R(2,6),x=a-b*c+e/d;return mc('Reken uit: '+a+' − '+b+' × '+c+' + '+e+' : '+d+' =',String(x),[String((a-b)*c+e/d),String(((a-b)*c+e)/d),String(a-b*c+e)],'Eerst keer en delen, dan plus en min (van links naar rechts). '+b+' × '+c+' = '+(b*c)+' en '+e+' : '+d+' = '+(e/d)+'. Dan '+a+' − '+(b*c)+' + '+(e/d)+' = '+x+'.','Getallen','1S')}],
+['schatten',()=>{const a=R(48,52)*100+R(-60,60),b=pick([19,21,29,31,39,41]),x=Math.round(a/1000)*1000*Math.round(b/10)*10;return mc('Ongeveer hoeveel is '+nl(a)+' × '+b+'?',nl(x),[nl(x/10),nl(x*10),nl(Math.round(a/1000)*1000*b+5000)],'Rond eerst af: '+nl(a)+' ≈ '+nl(Math.round(a/1000)*1000)+' en '+b+' ≈ '+(Math.round(b/10)*10)+'. Dan '+nl(Math.round(a/1000)*1000)+' × '+(Math.round(b/10)*10)+' = '+nl(x)+'.','Getallen','1S')}],
+['tabellen',()=>{const d=['ma','di','wo','do','vr'],v=d.map(()=>R(12,40)),i=R(1,4);if(v[i]===v[i-1])v[i]+=R(2,6);const x=v[i]-v[i-1];return mc('Aantal fietsers per dag bij school:<table class="tbl"><tr>'+d.map(x=>'<th>'+x+'</th>').join('')+'</tr><tr>'+v.map(x=>'<td>'+x+'</td>').join('')+'</tr></table>Hoeveel fietsers waren er op '+d[i]+' meer of minder dan op '+d[i-1]+'?',(x>=0?x+' meer':(-x)+' minder'),[(x>=0?x+' minder':(-x)+' meer'),(Math.abs(x)+2)+(x>=0?' meer':' minder'),v[i]+' meer'],'Op '+d[i-1]+': '+v[i-1]+', op '+d[i]+': '+v[i]+'. Het verschil is '+Math.abs(x)+', en op '+d[i]+' waren het er '+(x>=0?'meer':'minder')+'.','Verbanden','1S')}],
+['afronden',()=>{const n=R(1000,9999)/100,c=Math.round(n);return mc('Je deelt '+eur(n*3)+' eerlijk door 3. Hoeveel is dat afgerond op hele euro’s?','€ '+nl(c),['€ '+nl(Math.floor(n)===c?c+1:c-1),'€ '+nl(Math.round(n*3)),'€ '+nl(Math.round(n/10)*10)],eur(n*3)+' : 3 = '+eur(n)+'. Afronden op hele euro’s: kijk naar de centen. '+(Math.round((n%1)*100))+' cent is '+(n%1>=0.5?'50 of meer, dus naar boven':'minder dan 50, dus naar beneden')+': € '+nl(c)+'.','Getallen','1S')}]
+];
+window.UGEN=UGEN;window.__coach={th,S:()=>S,Q:()=>Q};
+function uItem(k){const c=UGEN.filter(u=>u[0]===k);if(!c.length)return null;const it=pick(c)[1]();it.sk=k;it.ch=1;return it}
+
+/* ---------- kies de volgende vraag ---------- */
+function skillsOf(v){return Object.keys(SK).filter(k=>SK[k].vak===v&&(v!=='r'||SKR.includes(k)||UGEN.some(u=>u[0]===k))&&(v!=='t'||T.some(x=>x[4]===k)))}
+function itemFor(v,k,target,easy){
+ if(v==='r'){const cand=[];SKR.forEach((s,i)=>{if(s===k){try{cand.push(genItem(i))}catch(e){}}});const u=uItem(k);if(u)cand.push(u);if(!cand.length)return null;
+  cand.forEach(c=>c._d=Math.abs(bOf(c)-target)+Math.random()*0.3);if(easy)cand.forEach(c=>c._d=bOf(c)+Math.random()*0.2);cand.sort((a,b)=>a._d-b._d);return cand[0]}
+ const ids=T.map((x,i)=>x[4]===k?i:-1).filter(i=>i>=0&&!Q.usedT.has(i));const pool=ids.length?ids:T.map((x,i)=>x[4]===k?i:-1).filter(i=>i>=0);if(!pool.length)return null;const i=pick(pool);Q.usedT.add(i);return taalItem(i)}
+function choose(){const v=Q.v,last=Q.items.slice(-3).map(x=>x.sk),fo=focusOf(v);
+ const prev=Q.items[Q.items.length-1],pr=prev?Q.res[Q.items.length-1]:null;
+ // steun: fout bij een zwak onderdeel -> zelfde soort, makkelijker, tip open
+ if(prev&&pr&&!pr.ok&&!prev.steun&&th(prev.sk).t<0.4){const it=itemFor(v,prev.sk,-3,true);if(it){it.steun=1;it.note='Nog eentje van dit soort, iets makkelijker. Lees eerst de tip.';return it}}
+ const ks=skillsOf(v).map(k=>{const r=th(k),p=SIG(r.t);let sc=(1-p)*1.2+(r.n<3?0.5:0)+(fo.includes(k)?0.6:0)+Math.random()*0.5;if(last.includes(k))sc-=1.2;return[k,sc]}).sort((a,b)=>b[1]-a[1]);
+ const hot=Q.hot||0;for(const [k] of ks){const r=th(k);let target=r.t-0.5,note='';const st=Q.streak[k]||0;if(st>=2||hot>=3){target=r.t+0.6;note=(hot>=3&&hot%3)?'':hot>=3?'Lat omhoog! Je hebt er '+hot+' achter elkaar goed, dus deze is pittiger.':'Lat omhoog! Je doet het goed bij '+SK[k].n.toLowerCase()+', dus deze is pittiger.'}
+  const it=itemFor(v,k,target,false);if(it){if(!note&&it.ch)note='Uitdaging: deze vraag is op havo/vwo-niveau.';it.note=note;return it}}
+ return v==='r'?genItem(R(0,GEN.length-1)):taalItem(R(0,T.length-1))}
+window.coachNext=function(){Q.items.push(choose());Q.res.push(null)};
+
+window.startCoach=function(v){S.sk=S.sk||{};Q={v,items:[],i:0,res:[],combo:0,xp:0,t0:Date.now(),oef:['coach'],coach:1,n:v==='r'?14:16,usedT:new Set(),streak:{},tip:{},start:{},done:{}};
+ skillsOf(v).forEach(k=>Q.start[k]=th(k).t);coachNext();$('#resultaat').hidden=true;$('#quiz').hidden=false;renderQ();$('#quiz').scrollIntoView({behavior:'smooth',block:'start'})};
+
+/* ---------- haken in de bestaande app ---------- */
+const _answer=answer;answer=function(j){const was=Q&&Q.res[Q.i];_answer(j);if(!Q||!Q.coach||was)return;const it=Q.items[Q.i],r=Q.res[Q.i];if(!r||Q.done[Q.i])return;Q.done[Q.i]=1;
+ const tip=!!Q.tip[Q.i];if(tip&&r.ok&&r.xp>5){Q.xp-=r.xp-5;r.xp=5;r.bonus='met tip'}
+ const before=NIV(th(it.sk).t).k;upd(it.sk,bOf(it),r.ok,tip?0.5:1);const after=NIV(th(it.sk).t).k;
+ Q.streak[it.sk]=r.ok?(Q.streak[it.sk]||0)+1:0;Q.hot=r.ok&&!tip?(Q.hot||0)+1:0;
+ if(before!==after)r.coach=(after==='ui'||(after==='ko'&&before==='op'))?'Je niveau bij '+SK[it.sk].n.toLowerCase()+' gaat omhoog: '+NIV(th(it.sk).t).n.toLowerCase()+'!':'De coach maakt '+SK[it.sk].n.toLowerCase()+' even wat makkelijker, zodat je weer grip krijgt.';
+ renderQ()};
+const _renderQ=renderQ;renderQ=function(){_renderQ();if(!Q||!Q.coach)return;const it=Q.items[Q.i],r=Q.res[Q.i],k=it.sk,s=SK[k];const niv=NIV(th(k).t);
+ const box=document.createElement('div');box.className='coachbar';
+ box.innerHTML='<div class="row" style="gap:8px;align-items:center;justify-content:space-between"><span><b>Slimme coach</b> · '+(s?esc(s.n):'')+' <span class="niv" style="background:'+niv.c+'">'+niv.n+'</span></span>'+(!r&&s?'<button type="button" id="cotip" class="small">'+(Q.tip[Q.i]||it.steun?'Tip':'Tip (kost 5 XP)')+'</button>':'')+'</div>'+
+  (it.note?'<p class="small" style="margin:6px 0 0">'+esc(it.note)+'</p>':'')+
+  ((Q.tip[Q.i]||(it.steun&&!r))&&s?'<div class="cotip"><p style="margin:0 0 4px">'+esc(s.kid)+'</p>'+(s.stap?'<ol>'+s.stap.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+'</div>':'')+
+  (r&&r.coach?'<p class="pop" style="margin:6px 0 0;font-weight:700">'+esc(r.coach)+'</p>':'');
+ const qq=$('#quiz .qq');if(qq)qq.parentNode.insertBefore(box,qq);if(it.steun&&!Q.tip[Q.i]&&!r)Q.tip[Q.i]=1};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.coach){startCoach(b.dataset.coach);return}
+ if(b.id==='cotip'&&Q&&Q.coach){Q.tip[Q.i]=1;renderQ()}});
+const _finish=finish;finish=function(){const q=Q;let sum=null;
+ if(q&&q.coach){const ch=[];Object.keys(q.start).forEach(k=>{const a=NIV(q.start[k]),b=NIV(th(k).t);if(a.k!==b.k)ch.push([k,a.n,b.n,th(k).t>q.start[k]])});const gr=Object.keys(q.start).filter(k=>th(k).t-q.start[k]>0.12&&!ch.some(x=>x[0]===k)).map(k=>SK[k].n);sum={ch,gr,u:q.items.filter((x,i)=>x.ch&&q.res[i]&&q.res[i].ok).length,un:q.items.filter(x=>x.ch).length,st:q.items.filter(x=>x.steun).length}}
+ else if(q){q.items.forEach((it,i)=>{const r=q.res[i];if(it.sk&&r)upd(it.sk,bOf(it),r.ok,q.proef?1:0.8)})}
+ _finish();if(sum&&S.last){S.last.coach=sum;saveState();showResult()}};
+const _show=showResult;showResult=function(){_show();const L=S.last;if(!L||!L.coach)return;const c=L.coach,el=$('#resultaat');
+ const box=document.createElement('div');box.className='card';box.style.margin='10px 0';
+ box.innerHTML='<b style="font-family:Outfit;font-size:18px">Wat de coach zag</b>'+
+  (c.un?'<p class="small" style="margin:6px 0 0">Uitdagingsvragen: <b>'+c.u+' van de '+c.un+'</b> goed.</p>':'<p class="small" style="margin:6px 0 0">Nog geen uitdagingsvragen deze keer. Die komen als je een onderdeel een paar keer goed doet.</p>')+
+  (c.st?'<p class="small" style="margin:4px 0 0">'+c.st+' keer kreeg je een makkelijkere vraag met tip, om weer grip te krijgen.</p>':'')+
+  (c.ch.length?'<ul class="small" style="margin:6px 0 0;padding-left:18px">'+c.ch.map(x=>'<li>'+esc(SK[x[0]].n)+': '+x[1]+' → <b>'+x[2]+'</b>'+(x[3]?' ↑':' ↓')+'</li>').join('')+'</ul>':'')+(c.gr&&c.gr.length?'<p class="small" style="margin:6px 0 0"><b>Vooruitgegaan in:</b> '+c.gr.map(esc).join(', ')+'</p>':'')+(!c.ch.length&&!(c.gr&&c.gr.length)?'<p class="small mut" style="margin:4px 0 0">Geen niveau veranderd. Elke ronde telt mee, dus ga zo door.</p>':'');
+ const row=el.querySelector('.row:last-of-type');if(row){row.parentNode.insertBefore(box,row);const ag=row.querySelector('[data-again]');if(ag){ag.removeAttribute('data-again');ag.dataset.coach=Q?Q.v:(L.rec&&L.rec.v)||'r';ag.textContent='Nog een slimme ronde'}}else el.appendChild(box)};
+
+/* ---------- kaart op de beginpagina en op de ouderpagina ---------- */
+function rows(v){return skillsOf(v).map(k=>[k,th(k)]).filter(x=>x[1].n>0)}
+window.renderCoach=function(){const el=$('#coach');if(!el)return;
+ const lst=['r','t'].flatMap(v=>rows(v));const by={op:[],ko:[],ui:[]};lst.forEach(([k,r])=>by[NIV(r.t).k].push(SK[k].n));
+ el.innerHTML='<div class="card coachcard" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-family:Outfit;font-size:20px">Slimme coach</b><span class="small mut">past zich aan jou aan</span></div>'+
+ '<p class="small" style="margin:6px 0 8px">De coach kiest na elk antwoord een nieuwe vraag die past bij wat je kunt. Gaat het goed, dan wordt het moeilijker. Gaat het mis, dan helpt hij je met een tip en een makkelijkere vraag.</p>'+
+ '<div class="row"><button type="button" class="go" data-coach="r">Slimme ronde rekenen</button><button type="button" class="go" data-coach="t">Slimme ronde taal</button></div>'+
+ (lst.length?'<div class="nivs">'+[['ui','Uitdaging'],['ko','Op koers'],['op','Opbouwen']].map(([k,n])=>by[k].length?'<p class="small" style="margin:8px 0 0"><span class="niv" style="background:'+NIV(k==='ui'?2:k==='ko'?0:-2).c+'">'+n+'</span> '+by[k].slice(0,8).map(esc).join(', ')+(by[k].length>8?' en nog '+(by[k].length-8):'')+'</p>':'').join('')+'</div>':'')+'</div>'};
+window.ouderCoach=function(){const lst=['r','t'].flatMap(v=>rows(v)).sort((a,b)=>a[1].t-b[1].t);if(!lst.length)return '';
+ return '<h2 style="margin-top:18px">Niveau volgens de slimme coach</h2><p class="small mut" style="margin:0 0 8px">Per onderdeel een niveau dat na elk antwoord bijwerkt, ook in gewone toetsen. Moeilijkere vragen tellen zwaarder mee. Opbouwen = krijgt makkelijkere vragen met tip; uitdaging = krijgt vragen op havo/vwo-niveau.</p><div class="card">'+
+ lst.map(([k,r])=>{const n=NIV(r.t),p=Math.round(SIG(r.t-BLV['1S'])*100);return '<div class="row" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>'+esc(SK[k].n)+' <span class="small mut">('+VAK[SK[k].vak].n.toLowerCase()+', '+r.n+' antwoorden)</span></span><span><span class="niv" style="background:'+n.c+'">'+n.n+'</span> <span class="small mut">kans op goed bij 1S-vraag: '+p+'%</span></span></div>'}).join('')+'</div>'};
+const _ra=renderAll;renderAll=function(){_ra();try{renderCoach()}catch(e){console.error(e)}};
+try{if(S)renderCoach()}catch(e){}
+})();
+
 boot();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
