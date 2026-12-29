@@ -493,7 +493,7 @@ const BADGES=[
 ['t2f','2F taal','Geschatte taalscore 80 of hoger',c=>est('t')>=80,'#7b61d1'],
 ['havo','Havo!','Gewogen indicatie 80 of hoger',c=>weighted()>=80,'#1f7a4a'],
 ['vwo','Vwo!','Gewogen indicatie 92 of hoger',c=>weighted()>=92,'#f2b705'],
-['herk','Doorzetter','Je fouten geoefend in een oefenronde',c=>c&&c.oef,'#1f7a4a'],
+['herk','Herkansing','Je fouten geoefend in een oefenronde',c=>c&&c.oef,'#1f7a4a'],
 ['ster','Eerste ster-onderdeel','Een onderdeel met 3 sterren',c=>Object.keys(SK).some(k=>stars(k)===3),'#f2b705'],
 ['ster5','Sterrenverzamelaar','5 onderdelen met 3 sterren',c=>Object.keys(SK).filter(k=>stars(k)===3).length>=5,'#e8a800'],
 ['ster15','Sterrenkoning','15 onderdelen met 3 sterren',c=>Object.keys(SK).filter(k=>stars(k)===3).length>=15,'#b3261e']];
