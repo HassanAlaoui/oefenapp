@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefenapp doorstroomtoets</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#4fb3e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oefenapp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustig werkinstrument voor een leerling van 11-12 en zijn vader; kort, bemoedigend, eerlijk
+   IDEA: een scorebord bij een training: bovenaan de doelmeter havo -> vwo, daaronder de training van vandaag
+   PICTURE: de doelmeter met de gewogen score op een balk van 60 tot 100, met markeringen havo en vwo
+   COLOUR and TYPE: hemelsblauwe band, wit, inkt #10223a, oranje accent; Outfit + Inter
+   LAYOUT: band met doelmeter, toetskeuze en toets, vandaag, voortgang, inklapbare details */
+:root{color-scheme:light dark;--bg:light-dark(#f6f9fc,#0b1726);--card:light-dark(#fff,#12223a);--ink:light-dark(#10223a,#e8f1fa);--mut:light-dark(#566579,#9fb2c8);--line:light-dark(#dbe4ee,#24395a);--sky:#4fb3e8;--skyd:light-dark(#e3f3fc,#16385a);--or:#ff7a1a;--ok:light-dark(#1f7a4a,#5fd39a);--bad:light-dark(#b3261e,#ff8a80);--r:#ff7a1a;--l:#2b8fd0;--t:#7b61d1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:24px;margin-bottom:6px}.mut{color:var(--mut)}.small{font-size:13px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.nav{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px max(5vw,12px);padding-top:max(8px,env(safe-area-inset-top));background:#10223a;color:#fff}
+.nav b{font-family:Outfit;font-size:18px}.nav .tabs{display:flex;gap:6px}
+.nav .tabs button{min-height:38px;background:transparent;color:#fff;border:1px solid #2a3d5c;font-size:15px}
+.nav .tabs button[aria-current=page]{background:#fff;color:#10223a;border-color:#fff;font-weight:600}
+[hidden]{display:none!important}
+.overlay{position:fixed;inset:0;z-index:40;background:var(--sky);display:grid;place-items:center;padding:20px}
+.lbox{background:#fff;color:#10223a;border-radius:20px;padding:24px;width:min(420px,100%);display:grid;gap:12px}
+.lbox h1{font-size:30px}.lbox input{width:100%;background:#fff;color:#10223a}.lbox label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.err{color:#b3261e;font-size:14px;min-height:1em}
+.sync{font-size:12px;opacity:.75}
+</style>
+<nav class="nav"><b>Oefenapp</b><span class="sync" id="sync"></span><div class="tabs"><button type="button" data-route="kind" aria-current="page">Oefenen</button><button type="button" data-route="ouders">Ouders</button></div></nav>
+<div class="overlay" id="login" hidden>
+ <form class="lbox" id="loginform">
+  <h1>Inloggen</h1>
+  <p class="small" style="margin:0;color:#566579">Log één keer in op dit apparaat. Daarna blijf je ingelogd.</p>
+  <label>E-mailadres<input type="email" id="lmail" autocomplete="username" required></label>
+  <label>Wachtwoord<input type="password" id="lpass" autocomplete="current-password" required></label>
+  <button class="go" type="submit" style="background:#10223a;color:#fff">Inloggen</button>
+  <div class="err" id="lerr" aria-live="polite"></div>
+ </form>
+</div>
+<div id="kind">
+
+<style>
+.top{background:var(--sky);color:#10223a}
+.top h1{font-size:clamp(28px,5vw,44px)}
+.hd{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.cd{font-family:Outfit;font-weight:600}.cd b{font-size:34px}
+.meter{background:#fff;border-radius:18px;padding:18px 18px 12px;color:#10223a}
+.mrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:8px}
+.big{font-family:Outfit;font-size:clamp(40px,8vw,60px);font-weight:700;line-height:1}
+.gauge{position:relative;height:30px;border-radius:15px;background:linear-gradient(90deg,#e6eef5 0%,#e6eef5 50%,#fde3cf 50%,#fde3cf 62.5%,#d9f0e3 62.5%,#d9f0e3 80%,#c8e6d4 80%);margin:30px 0 26px}
+.gauge .fill{position:absolute;left:0;top:0;bottom:0;border-radius:15px;background:#10223a;opacity:.85;transition:width .6s}
+.gauge .mk{position:absolute;top:-24px;bottom:-22px;border-left:2px dashed #10223a;font-size:12px;font-weight:600;white-space:nowrap}
+.gauge .mk span{position:absolute;top:0;left:4px}.gauge .mk em{position:absolute;bottom:0;left:4px;font-style:normal;color:#566579}
+.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.sub{background:#f3f8fc;border-radius:12px;padding:10px 12px}
+.sub b{font-family:Outfit;font-size:24px}.sub .bar{height:8px;border-radius:4px;background:#dfe8f0;margin-top:6px;position:relative;overflow:hidden}
+.sub .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.sub .ln{position:absolute;top:0;bottom:0;border-left:2px solid #10223a}
+.note{font-size:13px;color:#33465e;margin:10px 0 0}
+@media(max-width:620px){.subs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.game{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;background:#10223a;color:#fff;border-radius:18px;padding:12px 16px;margin-bottom:14px}
+.lvl{width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--or) var(--p),#2a3d5c 0);display:grid;place-items:center}
+.lvl span{width:46px;height:46px;border-radius:50%;background:#10223a;display:grid;place-items:center;font-family:Outfit;font-weight:700;font-size:22px}
+.gx b{font-family:Outfit;font-size:18px}.gx .xpb{height:10px;border-radius:5px;background:#2a3d5c;margin-top:6px;overflow:hidden}.gx .xpb i{display:block;height:100%;background:linear-gradient(90deg,#ffb74d,var(--or));transition:width .8s}
+.gs{text-align:center;font-family:Outfit;line-height:1.1}.gs b{font-size:26px;display:block}.gs small{font-size:11px;opacity:.75}
+.flame{width:26px;height:30px;vertical-align:-6px}
+.mis{background:#fff;color:#10223a;border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.mis .dots{display:flex;gap:6px}.mis .dots i{width:22px;height:22px;border-radius:50%;border:2px solid #10223a;display:block}.mis .dots i.on{background:var(--or);border-color:var(--or)}
+@media(max-width:620px){.game{grid-template-columns:auto minmax(0,1fr) auto}.game .gs.b2{display:none}}
+</style>
+<section class="band top">
+ <div class="wrap">
+  <div class="game" id="game"></div>
+  <div class="mis" id="missie"></div>
+  <div class="hd">
+   <div><p class="small" style="margin:0 0 4px;font-weight:600">Oefenplan doorstroomtoets</p><h1 id="titel">Op weg naar havo</h1></div>
+   <div class="cd" id="aftel"></div>
+  </div>
+  <div class="meter" id="meter"></div>
+ </div>
+</section>
+
+<style>
+.choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tb{min-height:96px;text-align:left;padding:14px 16px;border-width:2px;display:grid;gap:2px;align-content:start}
+.tb b{font-family:Outfit;font-size:20px}.tb span{font-size:13px;color:var(--mut)}
+.tb[data-v=r]{border-color:var(--r)}.tb[data-v=l]{border-color:var(--l)}.tb[data-v=t]{border-color:var(--t)}
+@media(max-width:620px){.choose{grid-template-columns:minmax(0,1fr)}}
+.quiz{margin-top:16px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--or);transition:width .3s}
+.txt{background:var(--skyd);border-radius:12px;padding:14px 16px;margin-bottom:14px;max-height:46vh;overflow:auto}
+.txt h3{font-size:18px;margin-bottom:6px}.txt p{margin:0 0 8px}
+.qq{font-size:18px;font-weight:500;margin:0 0 12px}
+.qq table{border-collapse:collapse;font-size:15px;margin:8px 0}.qq td,.qq th{border:1px solid var(--line);padding:4px 8px;text-align:left}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:10px 14px;min-height:48px;font-size:16px}
+.opt[aria-pressed=true]{border:2px solid var(--ink);background:var(--skyd);font-weight:600}
+.qnav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.go{background:var(--ink);color:var(--bg);border:0;font-weight:600;padding:0 22px}
+.go:disabled{opacity:.4}
+.clock{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:-4px 0 12px;position:relative}
+.clock i{display:block;height:100%;background:var(--ok);transition:width .25s linear}
+.clock.warn i{background:var(--or)}.clock.out i{background:var(--bad)}
+.ctime{font-variant-numeric:tabular-nums;font-weight:600}
+.combo{font-family:Outfit;font-weight:700;color:var(--or)}
+.opt.ok{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.no{border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{margin-top:12px;border-radius:12px;padding:10px 14px;font-size:15px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent)}.fb.no{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.fb b{font-family:Outfit;font-size:18px}
+.pop{animation:pop .5s ease}@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.clk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.clk button{min-height:36px;padding:0 12px;font-size:14px}.clk button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+<canvas id="confetti"></canvas>
+<section class="band" id="toetsen">
+ <div class="wrap">
+  <h2>Oefentoets maken</h2>
+  <p class="mut" style="margin:0 0 10px">Elk goed antwoord levert 10 XP op. Binnen de tijd: +5 XP extra. Drie goed op rij: combo-bonus.</p>
+  <div class="clk" id="clk"></div>
+  <div class="choose" id="choose">
+   <button class="tb" data-v="r" type="button"><b>Rekenen</b><span>16 opgaven, nieuwe getallen bij elke toets. Nadruk op verhoudingen en verbanden (1S).</span></button>
+   <button class="tb" data-v="l" type="button"><b>Begrijpend lezen</b><span>2 teksten met vragen over doel, verbanden, verwijzingen en mening.</span></button>
+   <button class="tb" data-v="t" type="button"><b>Taalverzorging</b><span>16 vragen over werkwoordspelling, spelling en leestekens.</span></button>
+  </div>
+  <div class="quiz card" id="quiz" hidden></div>
+ </div>
+</section>
+
+<style>
+.res{border:2px solid var(--ink)}
+.res .rh{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+.res .pct{font-family:Outfit;font-size:52px;font-weight:700;line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpi{border-left:4px solid var(--sky);padding:2px 10px}.kpi b{font-family:Outfit;font-size:22px;display:block}
+.wrong{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.wrong .y{color:var(--bad)}.wrong .c{color:var(--ok);font-weight:600}
+@media(max-width:620px){.kpis{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="resultaat" hidden style="padding-top:0"><div class="wrap"><div class="card res" id="res"></div></div></section>
+
+<style>
+.today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ctr{display:grid;gap:8px}
+.ctr h3{font-size:18px}
+.step{display:flex;gap:6px;align-items:center}
+.step button{width:48px;padding:0;font-size:20px;font-weight:600}
+.step input{width:100%;text-align:center;font-family:Outfit;font-size:24px;font-weight:600}
+.mbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.mbar i{display:block;height:100%;background:var(--or);transition:width .4s}
+.mbar.done i{background:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+@media(max-width:620px){.today{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--card);border-block:1px solid var(--line)">
+ <div class="wrap">
+  <h2 id="vtitel">Vandaag</h2>
+  <p class="mut" id="fase" style="margin:0 0 14px"></p>
+  <div class="today" id="tellers"></div>
+  <div class="row">
+   <label class="small mut">Datum <input type="date" id="datum"></label>
+   <button class="go" id="opslaan" type="button">Werk uit het boek opslaan</button>
+   <span id="melding" class="small" aria-live="polite"></span>
+  </div>
+  <p class="small mut" style="margin:8px 0 0">Toetsen op deze pagina tellen vanzelf mee. Vul hier alleen in wat hij in het boek of op papier heeft gemaakt.</p>
+ </div>
+</section>
+
+<style>
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:8px}.leg span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+table.list{border-collapse:collapse;width:100%;font-size:15px}
+table.list th,table.list td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.list th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+ <div class="wrap grid2">
+  <div>
+   <h2>Scores per toets</h2>
+   <p class="mut small" style="margin:0">Percentage goed per toets. De streep op 75% is een richtwaarde voor opgaven op 2F/1S-niveau.</p>
+   <div class="fig" style="margin-top:12px"><svg id="chart" role="img" aria-label="Percentage goed per toets per onderdeel"></svg></div>
+   <div class="leg"><span style="--c:var(--r)">Rekenen</span><span style="--c:var(--l)">Lezen</span><span style="--c:var(--t)">Taalverzorging</span></div>
+  </div>
+  <div>
+   <h2>Laatste toetsen</h2>
+   <div class="scroll"><table class="list" id="hist"><thead><tr><th>Datum</th><th>Onderdeel</th><th class="n">Goed</th><th class="n">%</th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
+.bd{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:var(--card)}
+.bd svg{width:46px;height:46px}.bd b{display:block;font-family:Outfit;font-size:15px;margin-top:4px}.bd span{font-size:12px;color:var(--mut)}
+.bd.off{opacity:.38;filter:grayscale(1)}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Badges <span class="small mut" id="bcount"></span></h2>
+  <div class="badges" id="badges"></div>
+ </div>
+</section>
+<style>
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-family:Outfit;font-size:19px;font-weight:600;min-height:32px}
+details p,details li{font-size:15px}
+.startin{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.startin label{display:grid;gap:2px;font-size:13px;color:var(--mut)}.startin input{width:110px}
+footer{padding:16px max(5vw,16px) 40px;font-size:13px;color:var(--mut)}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <details>
+   <summary>Hoe de doelmeter rekent</summary>
+   <p>Per onderdeel begint de schatting bij de laatste LVS-ontwikkelscore. Elke 5 procentpunt meer goed dan bij de eerste toets van dat onderdeel telt als ongeveer 3 punten op de IEP-schaal. Dat volgt uit de eerdere analyse: ongeveer 15 tot 20 procentpunt meer goed is ongeveer 10 punten. De schatting gebruikt het gemiddelde van de laatste drie toetsen.</p>
+   <p>De gewogen score telt rekenen 0,45, lezen 0,30 en taalverzorging 0,25 (CvTE, Staatscourant 2026 nr. 102). De streep bij 80 is de regel van de school voor havo. De strepen bij 85 en 92 zijn de IEP-grenzen voor havo/vwo en vwo op de oude schaal (nu 785 en 792). Bureau ICE zegt dat je de echte toetsscore niet uit ontwikkelscores kunt berekenen. De meter is dus een richting, geen voorspelling.</p>
+   <div class="startin" id="startin"></div>
+  </details>
+  <details>
+   <summary>Dagdoelen per fase</summary>
+   <div class="scroll"><table class="list" id="plan"><thead><tr><th>Periode</th><th>Fase</th><th class="n">Rekenen</th><th class="n">Lezen</th><th class="n">Taal</th></tr></thead><tbody></tbody></table></div>
+   <p class="small mut">Dit is het dubbele van het eerste plan: ongeveer 2 uur per dag. Verdeel het over twee blokken en schaal terug als hij moe wordt.</p>
+  </details>
+  <details>
+   <summary>IEP-grenzen toetsadvies</summary>
+   <div class="scroll"><table class="list"><thead><tr><th>Toetsadvies</th><th class="n">Score nu</th><th class="n">Oude schaal</th></tr></thead><tbody id="grenzen"></tbody></table></div>
+  </details>
+ </div>
+</section>
+</div>
+<div id="ouders" hidden></div>
+<footer class="wrap">Bronnen: Bureau ICE (toetsscores en ontwikkelscores), CvTE Staatscourant 2026 nr. 102 (weging), Rijksoverheid (toetsdata 2027). Teksten, taalvragen en rekenopgaven zijn zelf gemaakt, in de stijl van de oefenboeken. De doelmeter is een eigen schatting.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script type="application/json" id="st">{"rev":0,"logs":{},"tests":[],"start":{"r":70,"l":70,"t":70},"last":null,"showLast":false,"xp":0,"badges":{},"bestCombo":0,"clock":"aan","mission":{}}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S;try{S=JSON.parse($('#st').textContent)}catch(e){S={}}
+S=Object.assign({rev:0,logs:{},tests:[],start:{r:70,l:70,t:70},last:null,showLast:false,xp:0,badges:{},bestCombo:0,clock:"aan",mission:{}},S);
+try{const l=JSON.parse(localStorage.getItem('oefenapp_state')||'null');if(l&&l.rev>S.rev)S=Object.assign(S,l)}catch(e){}
+const VAK={r:{n:'Rekenen',e:'opgaven',lvl:'1S'},l:{n:'Lezen',e:'teksten',lvl:'2F'},t:{n:'Taalverzorging',e:'opgaven',lvl:'2F'}};
+const W={r:.45,l:.30,t:.25};
+const PLAN=[
+{from:'2026-12-07',to:'2026-12-13',name:'Nulmeting',r:30,l:2,t:30,x:'Eerst per onderdeel één toets hier op de pagina, dat is de nulmeting.'},
+{from:'2026-12-14',to:'2026-12-18',name:'Zwakste domeinen',r:30,l:2,t:30,x:'Rekenen: vooral verhoudingen. Taal: werkwoordspelling.'},
+{from:'2026-12-19',to:'2027-01-03',name:'Kerstvakantie',r:20,l:1,t:20,x:'Bijhouden, vier dagen per week.'},
+{from:'2027-01-04',to:'2027-01-10',name:'Moeilijker niveau',r:30,l:2,t:30,x:'Meerstaps rekenen, lange teksten, leestekens.'},
+{from:'2027-01-11',to:'2027-01-17',name:'Gemengd onder tijd',r:40,l:4,t:30,x:'Toetsen met een klok erbij: ongeveer 1 minuut per vraag.'},
+{from:'2027-01-18',to:'2027-01-24',name:'Proeftoets',r:30,l:2,t:30,x:'Per onderdeel twee toetsen, alleen fouten nabespreken.'},
+{from:'2027-01-25',to:'2027-01-27',name:'Toetsweek',r:10,l:1,t:10,x:'Licht herhalen en op tijd slapen. Papieren toets 26 en 27 januari.'}];
+const GRENS=[['Pro-vmbo bb','750–751','50–51'],['Vmbo bb-vmbo kb','752–768','52–68'],['Vmbo kb-vmbo gl/tl','769–776','69–76'],['Vmbo gl/tl-havo','777–784','77–84'],['Havo-vwo','785–791','85–91'],['Vwo','792–800','92–100']];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const TODAY=iso(new Date());
+const fmt=s=>parse(s).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
+const fase=s=>PLAN.find(p=>s>=p.from&&s<=p.to);
+
+/* ---------- hulpfuncties rekenen ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const nl=(n,d)=>Number(n).toLocaleString('nl-NL',{minimumFractionDigits:d||0,maximumFractionDigits:d===undefined?3:d});
+const eur=n=>'€ '+nl(n,2);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function mc(q,c,w,u,dom,lvl){const s=new Set([String(c)]);const ws=[];for(const x of w){const k=String(x);if(!s.has(k)){s.add(k);ws.push(k)}if(ws.length===3)break}const mm=String(c).match(/\d[\d.]*(,\d+)?/);if(mm&&ws.length<3){const dec=(mm[0].split(',')[1]||'').length,val=parseFloat(mm[0].replace(/\./g,'').replace(',','.'));for(const f of [1.1,0.9,1.2,0.8,1.5,2,0.5]){if(ws.length>=3)break;let nv=val*f;nv=dec?Math.round(nv*Math.pow(10,dec))/Math.pow(10,dec):Math.round(nv);const txt=String(c).replace(mm[0],nl(nv,dec));if(!s.has(txt)&&nv!==val){s.add(txt);ws.push(txt)}}}const opts=shuffle([String(c),...ws]);return{q,opts,a:opts.indexOf(String(c)),u,dom,lvl}}
+const mixed=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return(w?w+(r?' ':''):'')+(r?r+'/'+d:(w?'':'0'))};
+
+const GEN=[
+/* Getallen */
+()=>{const a=R(3000,9800),b=R(120,980),c=a-b;return mc(nl(a)+' − '+nl(b)+' =',nl(c),[nl(c+10),nl(c-10),nl(c+100)],nl(a)+' − '+nl(b)+' = '+nl(c)+'. Controleer: '+nl(c)+' + '+nl(b)+' = '+nl(a)+'.','Getallen','1F')},
+()=>{const n=R(100000,999999),c=Math.round(n/100)*100,f=Math.floor(n/100)*100,u=Math.ceil(n/100)*100;return mc('Rond '+nl(n)+' af op een honderdtal.',nl(c),[nl(c===f?u:f),nl(Math.round(n/1000)*1000),nl(Math.round(n/10)*10)],'Kijk naar het cijfer van de tientallen. Is dat 5 of meer, dan rond je naar boven af. Dus '+nl(c)+'.','Getallen','1F')},
+()=>{const x=R(1000,9999)/1000,c=Math.round(x*10)/10;return mc('Rond '+nl(x,3)+' af op één cijfer achter de komma.',nl(c,1),[nl(Math.floor(x*10)/10,1),nl(c+0.1,1),nl(Math.round(x),1)],'Kijk naar het tweede cijfer achter de komma. Is dat 5 of meer, dan gaat het eerste cijfer één omhoog. Dus '+nl(c,1)+'.','Getallen','1F')},
+()=>{const a=R(11,19),b=R(11,15),c=R(10,30),d=R(2,9),v=a*b-c+d;return mc(a+' × '+b+' − '+c+' + '+d+' =',v,[a*b-c-d,a*b+c+d,v+10],'Eerst keer: '+a+' × '+b+' = '+(a*b)+'. Dan van links naar rechts: '+(a*b)+' − '+c+' + '+d+' = '+v+'.','Getallen','1F')},
+()=>{const b=R(1,9),d=shuffle([R(1,9),R(1,9),R(0,9)]);const ns=[b+d[0]/10+d[1]/1000,b+d[1]/10+d[0]/100,b+d[0]/10+d[1]/100+d[2]/1000,b+d[2]/100+d[0]/1000+d[1]/10].map(x=>Math.round(x*1000)/1000);const u=[...new Set(ns)];while(u.length<4)u.push(Math.round((b+R(0,999)/1000)*1000)/1000);const m=Math.max(...u);return mc('Welk kommagetal is het grootst?',nl(m,3),u.filter(x=>x!==m).map(x=>nl(x,3)),'Vergelijk eerst de tienden (eerste cijfer na de komma), dan de honderdsten. '+nl(m,3)+' is het grootst.','Getallen','1F')},
+()=>{const n=R(18,32),p=R(3,9)+0.95,t=n*p,c=Math.round(t);return mc('Een schrift kost '+eur(p)+'. De juf koopt er '+n+'. Hoeveel euro betaalt ze ongeveer?',eur(c),[eur(c+3),eur(c-3),eur(n*Math.floor(p))],'Reken met '+eur(Math.ceil(p))+' per stuk en trek er '+n+' × 5 cent af: '+n+' × '+Math.ceil(p)+' = '+n*Math.ceil(p)+', min '+eur(n*0.05)+' ≈ '+eur(c)+'.','Getallen','1F')},
+()=>{let t,k;do{t=R(120,260);k=R(18,32)}while(t%k===0);const r=t%k,q=Math.floor(t/k);return mc(t+' stickers worden eerlijk verdeeld over '+k+' kinderen. Iedereen krijgt er evenveel. Wat overblijft krijgt de meester. Hoeveel stickers krijgt de meester?',r,[q,r+1,k-r],k+' × '+q+' = '+k*q+'. Er blijven '+t+' − '+k*q+' = '+r+' over.','Getallen','1F')},
+()=>{const d=R(1,9),t=pick([[10,'0,'+d],[100,'0,0'+d],[1000,'0,00'+d]]);return mc(t[1]+' =',d+'/'+t[0],[d+'/'+(t[0]===10?100:10),d+'/'+(t[0]===1000?100:1000),'1/'+d],'Het laatste cijfer staat op de plek van de '+(t[0]===10?'tienden':t[0]===100?'honderdsten':'duizendsten')+'. Dus '+d+'/'+t[0]+'.','Getallen','1F')},
+()=>{const d=pick([3,4,5]),k=pick([2,3]),D=d*k;const a1=R(3,5),n1=R(1,D-1),b1=R(1,a1-2),n2=R(1,d-1);const A=a1*D+n1,B=b1*D+n2*k,c=A-B;return mc(a1+' '+mixed(n1,D)+' − '+b1+' '+mixed(n2,d)+' =',mixed(c,D),[mixed(c+1,D),mixed(c+D,D),mixed(Math.max(1,c-1),D)],'Maak de noemers gelijk: '+n2+'/'+d+' = '+(n2*k)+'/'+D+'. Schrijf alles als '+D+'-sten: '+A+'/'+D+' − '+B+'/'+D+' = '+c+'/'+D+' = '+mixed(c,D)+'.','Getallen','1S')},
+/* Verhoudingen */
+()=>{const p=pick([10,15,20,25,30,40,60,75]),N=R(4,40)*20,c=N*p/100;return mc('Hoeveel is '+p+'% van '+nl(N)+'?',nl(c),[nl(N-c),nl(c*2),nl(N*p/1000)],p+'% = '+p+'/100. '+nl(N)+' : 100 × '+p+' = '+nl(c)+'.','Verhoudingen','1F')},
+()=>{const pr=R(5,12)*100-1,k=pick([10,15,20]),tot=2*pr,c=tot*(1-k/100);return mc('Een e-bike kost '+eur(pr)+'. Bij twee e-bikes krijg je '+k+'% korting op het totaalbedrag. Hoeveel betaal je voor twee?',eur(c),[eur(tot-pr*k/100),eur(tot*k/100),eur(tot-k)],'Totaal: 2 × '+eur(pr)+' = '+eur(tot)+'. Korting: '+k+'% daarvan = '+eur(tot*k/100)+'. Betalen: '+eur(c)+'.','Verhoudingen','1S')},
+()=>{const k=pick([10,20,25,30,40,50]),o=R(4,20)*20,n=o*(1-k/100);return mc('Een spel kostte '+eur(o)+'. Nu kost het '+eur(n)+'. Hoeveel procent korting is dat?',k+'%',[10,20,25,30,40,50].filter(x=>x!==k).slice(0,3).map(x=>x+'%'),'Korting: '+eur(o-n)+'. '+eur(o-n)+' van '+eur(o)+' = '+(o-n)+'/'+o+' = '+k+'%.','Verhoudingen','1S')},
+()=>{const b=pick([500,750,1000,1500]),e=pick([10,20,25,12.5,30]),c=b*(1+e/100);return mc('In een pak zit normaal '+nl(b)+' gram. Nu zit er '+nl(e)+'% extra in. Hoeveel gram zit er nu in het pak?',nl(c)+' gram',[nl(b+e)+' gram',nl(b+b*e/50)+' gram',nl(b*e/100)+' gram'],nl(e)+'% van '+nl(b)+' = '+nl(b*e/100)+' gram. Samen: '+nl(c)+' gram.','Verhoudingen','1S')},
+()=>{const x=pick([20,25,40,50,100,200]),L=R(6,30),cm=L*x,m=cm/100;return mc('Een tekening heeft schaal 1 : '+x+'. Op de tekening is een muur '+L+' cm lang. Hoe lang is de muur in het echt?',nl(m,2)+' m',[nl(m*10,2)+' m',nl(m/10,2)+' m',nl(L+x)+' cm'],'1 cm op papier is '+x+' cm echt. '+L+' × '+x+' = '+nl(cm)+' cm = '+nl(m,2)+' m.','Verhoudingen','1S')},
+()=>{const v=pick([60,72,90,120]),M=pick([40,60,80,120]),X=v*M/60,T=pick([30,90,150]),c=v*T/60;return mc('Een auto rijdt '+nl(X)+' km in '+M+' minuten, steeds even snel. Hoeveel km rijdt hij in '+T+' minuten?',nl(c)+' km',[nl(X*T/60)+' km',nl(X+T)+' km',nl(v*T/100)+' km'],'In 60 minuten rijdt hij '+nl(v)+' km. In '+T+' minuten: '+v+' × '+T+'/60 = '+nl(c)+' km.','Verhoudingen','1S')},
+()=>{const d=pick([5,7,8,9,12]),n=R(1,d-1),N=d*R(10,40),c=N*n/d;return mc('Op een school zitten '+N+' kinderen. '+n+' van de '+d+' kinderen gaat met de fiets. Hoeveel kinderen gaan met de fiets?',c,[N/d,N-c,Math.round(N*n/(d+1))],N+' : '+d+' = '+(N/d)+'. Keer '+n+' = '+c+'.','Verhoudingen','1F')},
+()=>{let tot,b,a,X,g=0;do{tot=pick([1,1.5,2,2.5,3]);b=pick([4,5,8]);a=R(1,b-1);X=tot*10*(b-a)/b/2;g++}while((!Number.isInteger(X*2)||X<1)&&g<50);return mc('Bij het ontbijt is '+a+'/'+b+' deel van het sap opgedronken. Daarna drinkt Sem de helft van wat er over is. Er zit nu nog '+nl(X,1)+' dl in de fles. Hoeveel liter zat er eerst in?',nl(tot,1)+' liter',[nl(tot*2,1)+' liter',nl(X*2/10,1)+' liter',nl(tot+0.5,1)+' liter'],'Eerst blijft '+(b-a)+'/'+b+' over, daarna de helft daarvan: '+(b-a)+'/'+(2*b)+'. Dat is '+nl(X,1)+' dl. Het hele pak is dan '+nl(tot*10,1)+' dl = '+nl(tot,1)+' liter.','Verhoudingen','1S')},
+()=>{const merken=['Omakoffie','Geurig','Nicekoffie','Lekker'];const u=shuffle([3.25,3.75,4.25,4.75]);const ns=merken.map(()=>R(4,9));const rows=merken.map((m,i)=>'<tr><td>'+m+'</td><td>'+ns[i]+' pakken</td><td>'+eur(u[i]*ns[i])+'</td></tr>').join('');const mx=u.indexOf(Math.max(...u));return mc('Welk merk is per pak het duurst?<table>'+rows+'</table>',merken[mx],merken.filter((_,i)=>i!==mx),'Deel de prijs door het aantal pakken. '+merken.map((m,i)=>m+': '+eur(u[i])).join(', ')+'.','Verhoudingen','1S')},
+()=>{const b=pick([2.2,2.4,2.5]),k=R(2,9),X=Math.round(b*k*500000),c=k*1000000;return mc('2 euro is op een dag '+nl(b,1)+' dollar waard. Hoeveel euro is '+nl(X)+' dollar waard? (afgerond)',nl(Math.round(c/1000)*1000)+' euro',[nl(Math.round(X*b/2/1000)*1000)+' euro',nl(Math.round(X/b/1000)*1000)+' euro',nl(Math.round(c/100)*1000)+' euro'],'1 dollar = 2 : '+nl(b,1)+' euro. '+nl(X)+' × 2 : '+nl(b,1)+' ≈ '+nl(Math.round(c/1000)*1000)+' euro.','Verhoudingen','1S')},
+()=>{const d=pick([5,7,8,9]),n=R(1,d-1),m=R(2,4);return mc(n+' van de '+d+' is gelijk aan:',(n*m)+' van de '+(d*m),[(n+m)+' van de '+(d+m),(n*m)+' van de '+(d+m),(n+1)+' van de '+(d*m)],'Teller en noemer allebei keer '+m+': '+(n*m)+' van de '+(d*m)+'.','Verhoudingen','1F')},
+()=>{const fr=pick([[3,8],[2,5],[5,8],[1,3],[3,4],[7,20]]),p=pick([25,30,35,40,45,60,75]),v=fr[0]/fr[1]*100;const c=v<p?'minder dan':v>p?'meer dan':'gelijk aan';return mc(fr[0]+'/'+fr[1]+' deel is … '+p+'%.',c,['minder dan','meer dan','gelijk aan'].filter(x=>x!==c),fr[0]+'/'+fr[1]+' = '+nl(v,1)+'%. Dat is '+c+' '+p+'%.','Verhoudingen','1S')},
+/* Meten en meetkunde */
+()=>{const u=['km','hm','dam','m','dm','cm','mm'];const i=R(0,3),j=i+R(1,3),x=R(12,999)/(i===0?100:10),c=x*Math.pow(10,j-i);return mc(nl(x)+' '+u[i]+' = … '+u[j],nl(c)+' '+u[j],[nl(c*10)+' '+u[j],nl(c/10)+' '+u[j],nl(x*(j-i)*10)+' '+u[j]],'Van '+u[i]+' naar '+u[j]+' is '+(j-i)+' stap(pen) kleiner: keer '+nl(Math.pow(10,j-i))+'.','Meten','1F')},
+()=>{const L=pick([1,1.5,2]),g=pick([2,3,4]),c=pick([15,20,25]),r=L*1000-g*c*10;return mc('In een fles zit '+nl(L,1)+' liter cola. Er worden '+g+' glazen van '+c+' cl uit geschonken. Hoeveel ml zit er nog in de fles?',nl(r)+' ml',[nl(L*1000-g*c)+' ml',nl(L*1000-c*10)+' ml',nl(g*c*10)+' ml'],nl(L,1)+' l = '+nl(L*1000)+' ml. '+g+' × '+c+' cl = '+(g*c)+' cl = '+nl(g*c*10)+' ml. Over: '+nl(r)+' ml.','Meten','1F')},
+()=>{const a=R(3,12)*10,b=R(2,8)*10,P=2*(a+b);return mc('Een rechthoekig veld heeft een omtrek van '+P+' m. Eén zijde is '+a+' m. Wat is de oppervlakte?',nl(a*b)+' m²',[nl(a*(P/2))+' m²',nl(P*a)+' m²',nl((P/4)*(P/4))+' m²'],'Lengte + breedte = '+P+' : 2 = '+(a+b)+' m, dus de andere zijde is '+b+' m. Oppervlakte: '+a+' × '+b+' = '+nl(a*b)+' m².','Meten','1S')},
+()=>{const h=R(13,16),x=R(3,17),H=h+1,M=pick([5,15,20,30]),dur=x+(H-h)*60+M;const s=m=>m<60?m+' minuten':Math.floor(m/60)+' uur en '+(m%60)+' minuten';return mc('Het is '+x+' minuten voor '+(h-12)+' uur \'s middags. De film begint om '+H+':'+pad(M)+' uur. Hoeveel tijd is het nog?',s(dur),[s(dur-60),s(dur+1),s(Math.abs(dur-2*x))],'Tot '+h+':00 is '+x+' minuten. Daarna nog '+(H-h)+' uur en '+M+' minuten. Samen: '+s(dur)+'.','Meten','1F')},
+()=>{const l=pick([80,100,120]),w=pick([30,40,50]),h=pick([30,40,50,60]),L=l*w*h/1000;return mc('Een aquarium is aan de binnenkant '+l+' cm lang en '+w+' cm breed. Er past precies '+nl(L)+' liter water in. Hoe hoog is het aquarium?',nl(h/10)+' dm',[nl(h/100)+' dm',nl(h*10)+' cm',nl(h/10)+' cm'],nl(L)+' liter = '+nl(L)+' dm³. Bodem: '+(l/10)+' × '+(w/10)+' = '+nl(l*w/100)+' dm². Hoogte: '+nl(L)+' : '+nl(l*w/100)+' = '+nl(h/10)+' dm.','Meten','1S')},
+()=>{const p=pick([20,25,50]),q=pick([20,25,30,50]),a=R(3,8),b=R(2,7),c=(a*100/p)*(b*100/q);return mc('Een terras is '+a+' m lang en '+b+' m breed. Er liggen tegels van '+p+' cm bij '+q+' cm op, zonder ruimte ertussen. Hoeveel tegels liggen er?',nl(c),[nl(c/10),nl(c*2),nl(a*b)],'In de lengte: '+(a*100)+' : '+p+' = '+(a*100/p)+'. In de breedte: '+(b*100)+' : '+q+' = '+(b*100/q)+'. Samen: '+nl(c)+' tegels.','Meten','1S')},
+()=>{const v=pick([9,10,12,15]),M=pick([30,45,75,90]),D=v*M/60;return mc('Amir loopt '+nl(D*1000)+' meter in '+M+' minuten. Wat is zijn gemiddelde snelheid?',v+' km per uur',[(v+1)+' km per uur',nl(D)+' km per uur',nl(D*1000)+' km per uur'],nl(D*1000)+' m = '+nl(D)+' km. In 60 minuten: '+nl(D)+' × 60 : '+M+' = '+v+' km per uur.','Meten','1S')},
+/* Verbanden */
+()=>{const up=Math.random()<.5;let seq;if(up){const s=R(11,40);seq=[s,s*2,s*4,s*8,s*16,s*32]}else{const s=R(700,990),d=R(17,29);seq=[0,1,2,3,4,5].map(i=>s-i*d)}const k=R(1,4),c=seq[k],row=seq.map((x,i)=>i===k?'…':nl(x)).join(' – ');return mc(row+'<br>Welk getal ontbreekt?',nl(c),[nl(c+1),nl(c-1),nl(c+(up?2:10))],up?'Elk getal is het vorige keer 2.':'Elke stap gaat er '+(seq[0]-seq[1])+' af.','Verbanden','1F')},
+()=>{const p=pick([5,7.5,10,15]),w=p*pick([5,6])-pick([0,2.5,5]),d=5;const c=Math.abs(d*p-w);return mc('<table><tr><th>Fiets huren</th><th>Prijs</th></tr><tr><td>Per dag</td><td>'+eur(p)+'</td></tr><tr><td>Per week</td><td>'+eur(w)+'</td></tr></table>Wat is het prijsverschil tussen 5 losse dagen huren en een week huren?',eur(c),[eur(Math.abs(7*p-w)),eur(w-p),eur(c+p)],'5 dagen: 5 × '+eur(p)+' = '+eur(5*p)+'. Een week: '+eur(w)+'. Verschil: '+eur(c)+'.','Verbanden','1S')},
+()=>{let v,s;do{v=[R(120,230),R(120,230),R(120,230)];s=v[0]+v[1]+v[2]}while(s%3!==0);const c=s/3;return mc('Drie toetsscores: '+v.join(', ')+'. Wat is het gemiddelde?',c,[s,c+5,Math.round(s/2)],'Optellen: '+s+'. Delen door 3: '+c+'.','Verbanden','1F')},
+()=>{const p=pick([5,10,15,20,25]),a=R(4,16)*20,b=a*(1+p/100);return mc('In 2016 zijn er '+a+' ijsvogels geteld, in 2017 '+b+'. Met hoeveel procent is het aantal gestegen?',p+'%',[5,10,15,20,25,30].filter(x=>x!==p).slice(0,3).map(x=>x+'%'),'Stijging: '+(b-a)+'. '+(b-a)+' van '+a+' = '+p+'%.','Verbanden','1S')},
+()=>{const ds=[1,2,3,4,5].map(i=>{const mn=R(2,11);return{d:'dag '+i,mn,mx:mn+R(5,13)}});const g=ds.reduce((m,x)=>x.mx-x.mn>m.mx-m.mn?x:m);if(ds.filter(x=>x.mx-x.mn===g.mx-g.mn).length>1)g.mx+=1;const rows=ds.map(x=>'<tr><td>'+x.d+'</td><td>'+x.mn+' °C</td><td>'+x.mx+' °C</td></tr>').join('');return mc('<table><tr><th>Dag</th><th>Min</th><th>Max</th></tr>'+rows+'</table>Op welke dag is het verschil tussen de maximum- en minimumtemperatuur het grootst?',g.d,ds.filter(x=>x!==g).map(x=>x.d),'Reken per dag max − min. Bij '+g.d+' is dat '+(g.mx-g.mn)+' graden, het meest.','Verbanden','1S')}
+];
+const GROUPS={Getallen:[0,1,2,3,4,5,6,7,8],Verhoudingen:[9,10,11,12,13,14,15,16,17,18,19,20],Meten:[21,22,23,24,25,26,27],Verbanden:[28,29,30,31,32]};
+function rekenToets(){const take=(g,n)=>shuffle([...GROUPS[g]]).slice(0,n).map(i=>GEN[i]());return shuffle([...take('Getallen',4),...take('Verhoudingen',6),...take('Meten',3),...take('Verbanden',3)])}
+
+/* ---------- taalverzorging (eigen vragen) ---------- */
+const T=[
+['Gisteren … Sanne haar fiets.',['repareerde','repareerden','repareerdde','reparerde'],'Werkwoordspelling','Verleden tijd: stam repareer + de (r zit niet in \'t kofschip). Eén persoon: repareerde.'],
+['… jij morgen ook naar de training?',['Word','Wordt','Wort','Wordd'],'Werkwoordspelling','Staat jij achter de persoonsvorm, dan komt er geen t: word jij.'],
+['Mijn broer … elke avond in bed.',['leest','lees','leesd','leezt'],'Werkwoordspelling','Hij-vorm, tegenwoordige tijd: stam + t = leest.'],
+['De taart is door oma …',['gebakken','gebakt','gebaken','gebakd'],'Werkwoordspelling','Bakken is een sterk werkwoord: gebakken.'],
+['Hij heeft de hele middag …',['gefietst','gefietsd','gefiets','gefietsed'],'Werkwoordspelling','Stam fiets eindigt op s (\'t kofschip): voltooid deelwoord met t, gefietst.'],
+['Het … kind werd snel weer beter.',['verwonde','verwondde','verwonden','verwonte'],'Werkwoordspelling','Voltooid deelwoord verwond, bijvoeglijk gebruikt: verwonde.'],
+['Wat … jij gisteren na school?',['deed','deedt','deden','dee'],'Werkwoordspelling','Verleden tijd van doen bij jij: deed (geen t erachter).'],
+['Vorige week … wij een uitstapje naar het strand.',['maakten','maakte','maakden','maakde'],'Werkwoordspelling','Stam maak eindigt op k (\'t kofschip): te, meervoud: maakten.'],
+['Ik heb me gisteren erg …',['verveeld','verveelt','verveelde','verveel'],'Werkwoordspelling','Voltooid deelwoord na heb: stam verveel + d = verveeld.'],
+['Hij … zich nu al de hele dag.',['verveelt','verveeld','verveel','verveelde'],'Werkwoordspelling','Tegenwoordige tijd, hij: stam + t = verveelt.'],
+['Mijn moeder … dat ik op tijd thuis moet zijn.',['vindt','vind','vint','vinden'],'Werkwoordspelling','Hij/zij-vorm: stam vind + t = vindt.'],
+['… jij dat ook een goed plan?',['Vind','Vindt','Vint','Vinden'],'Werkwoordspelling','Jij achter de persoonsvorm: geen t, dus vind jij.'],
+['De pas … kamer zag er weer mooi uit.',['geverfde','geverfte','geverfd','geverfden'],'Werkwoordspelling','Verven: stam verf, maar het grondwoord heeft een v. Dus geverfd, bijvoeglijk: geverfde.'],
+['Het pakket is gisteren …',['bezorgd','bezorgt','bezorg','bezorgdt'],'Werkwoordspelling','Voltooid deelwoord: stam bezorg + d = bezorgd.'],
+['De postbode … elke ochtend de brieven.',['bezorgt','bezorgd','bezorg','bezorgdt'],'Werkwoordspelling','Tegenwoordige tijd, hij: stam + t = bezorgt.'],
+['Gisteren … ik meteen op zijn bericht.',['antwoordde','antwoorde','antwoordden','antwoordt'],'Werkwoordspelling','Stam antwoord + de = antwoordde (twee keer d).'],
+['De kinderen … om de grap van de meester.',['lachten','lachtten','lachte','lachden'],'Werkwoordspelling','Stam lach eindigt op ch (\'t kofschip): te, meervoud: lachten.'],
+['Ik … later dierenarts.',['word','wordt','wort','worde'],'Werkwoordspelling','Ik-vorm is de stam: ik word.'],
+['De kok … het eten voor de gasten.',['bereidt','bereid','bereit','bereidd'],'Werkwoordspelling','Hij-vorm: stam bereid + t = bereidt.'],
+['Welke zin is goed geschreven?',['Als het regent, blijven we binnen.','Na school, gaan we zwemmen.','We gaan, morgen naar opa.','Ik vind, dat je gelijk hebt.'],'Leestekens','Na een bijzin vooraan (als het regent) komt een komma. In de andere zinnen hoort geen komma.'],
+['Welke zin is goed geschreven?',['Op maandag gaan we naar Frankrijk.','Op Maandag gaan we naar frankrijk.','op maandag gaan we naar Frankrijk.','Op Maandag gaan we naar Frankrijk.'],'Leestekens','Een zin begint met een hoofdletter. Landen krijgen een hoofdletter, dagen niet.'],
+['Welke zin is goed geschreven?',['De juf zei: \'Pak je boek.\'','De juf zei \'pak je boek.\'','De juf zei: pak je boek.','De juf zei, \'Pak je boek\''],'Leestekens','Na zei komt een dubbele punt. Wat iemand zegt, staat tussen aanhalingstekens en begint met een hoofdletter.'],
+['Welke zin is goed geschreven?',['Ik vraag me af of het morgen regent.','Ik vraag me af of het morgen regent?','Regent het morgen.','Vraag ik me af, of het morgen regent.'],'Leestekens','Dit is geen echte vraag maar een mededeling. Dus een punt, geen vraagteken.'],
+['Welke schrijfwijze is goed?',['de fiets van Thomas: Thomas\' fiets','Thomas\'s fiets','Thomass fiets','Thomas fiets\''],'Leestekens','Eindigt een naam op een s-klank, dan alleen een apostrof: Thomas\' fiets.'],
+['Welk meervoud is goed?',['cafés','café\'s','cafe\'s','cafées'],'Spelling','Eindigt het woord op é, dan komt er alleen een s achter: cafés.'],
+['Welk meervoud is goed?',['foto\'s','fotos','foto\'es','foto-s'],'Spelling','Eindigt een woord op een lange klinker (a, i, o, u, y), dan krijgt het meervoud \'s: foto\'s.'],
+['Welk woord is goed geschreven?',['ideeën','ideeen','idee\'en','ideën'],'Spelling','Trema op de e zodat je ideeën niet als idee-en leest.'],
+['Welke zin is goed geschreven?',['Neem dit mee: een pen, een schrift en je etui.','Neem dit mee, een pen: een schrift en je etui.','Neem dit mee; een pen, een schrift, en je etui.','Neem dit mee een pen, een schrift en je etui.'],'Leestekens','Voor een opsomming komt een dubbele punt. Tussen de delen een komma, voor en geen komma.'],
+['Welk woord is goed geschreven?',['voetbalwedstrijd','voetbal wedstrijd','voetbal-wedstrijd','voetbalwedstrijt'],'Spelling','Een samenstelling schrijf je aan elkaar: voetbalwedstrijd.'],
+['Welk getal is goed geschreven?',['tweeëntwintig','tweeentwintig','twee-en-twintig','tweeëntwintich'],'Spelling','Trema op de e van en omdat er ee voor staat: tweeëntwintig.'],
+['Welk verkleinwoord is goed?',['autootje','auto\'tje','autotje','autoatje'],'Spelling','Na een lange klinker komt er een extra klinker bij: autootje.'],
+['Welke zin is goed geschreven?',['Ik koop appels, peren en bananen.','Ik koop appels peren en bananen.','Ik koop, appels, peren en bananen.','Ik koop appels, peren, en, bananen.'],'Leestekens','In een opsomming komt een komma tussen de delen, maar niet voor en.'],
+['Welke zin is goed geschreven?',['Mijn opa vocht in de Tweede Wereldoorlog.','Mijn opa vocht in de tweede wereldoorlog.','Mijn Opa vocht in de Tweede wereldoorlog.','mijn opa vocht in de Tweede Wereldoorlog.'],'Leestekens','Namen van historische gebeurtenissen krijgen hoofdletters. Opa niet.'],
+['Hij heeft het pakje gisteren …',['verzonden','verzond','verzend','verzondt'],'Werkwoordspelling','Verzenden is sterk: heeft verzonden.'],
+['Zij … vroeger altijd naar dezelfde school.',['fietste','fietsten','fietsde','fietstte'],'Werkwoordspelling','Stam fiets eindigt op s (\'t kofschip): te. Eén persoon: fietste.'],
+['Welke zin is goed geschreven?',['Hoe laat begint de film?','Hoe laat begint de film.','hoe laat begint de film?','Hoe laat, begint de film?'],'Leestekens','Een vraagzin begint met een hoofdletter en eindigt met een vraagteken.'],
+['De … broodjes lagen klaar op tafel.',['gesmeerde','gesmeerden','gesmeerte','gesmeerd'],'Werkwoordspelling','Voltooid deelwoord gesmeerd, bijvoeglijk gebruikt voor broodjes: gesmeerde.'],
+['Welk woord is goed geschreven?',['geïnteresseerd','geinteresseerd','geïnteresseert','geintresseerd'],'Spelling','Trema op de i om de klanken uit elkaar te houden, en het voltooid deelwoord eindigt op d.']
+];
+function taalToets(){return shuffle(T.map((x,i)=>i)).slice(0,16).map(i=>{const [q,o,d,u]=T[i];const opts=shuffle([...o]);return{q,opts,a:opts.indexOf(o[0]),u,dom:d,lvl:'2F'}})}
+
+/* ---------- lezen (eigen teksten) ---------- */
+const TXT=[
+{t:'Een telefoonvrije school: goed idee?',p:['(1) Sinds 2024 mogen leerlingen op de meeste Nederlandse scholen hun mobiele telefoon niet meer in de klas gebruiken. Ze moeten hun toestel in een kluisje of een speciale tas stoppen. Toch blijft de discussie doorgaan. Is zo\'n verbod echt nodig?','(2) Voorstanders wijzen op de concentratie van leerlingen. Een melding op je scherm duurt maar een paar seconden, maar daarna heb je vaak minutenlang nodig om weer bij je les te komen. Bovendien praten leerlingen in de pauze meer met elkaar als niemand op een scherm zit te kijken.','(3) Tegenstanders vinden dat scholen leerlingen juist moeten leren om verstandig met hun telefoon om te gaan. \'Na school is er ook niemand die je telefoon afpakt,\' zegt een leerling uit Utrecht. Volgens hen kun je een telefoon ook goed gebruiken in een les, bijvoorbeeld om iets op te zoeken.','(4) Ik vind dat het verbod moet blijven. Een school is een plek om te leren, en daar hoort rust bij. Wie wil leren omgaan met zijn telefoon, kan dat thuis oefenen. In de klas heeft iedereen recht op een les zonder afleiding.'],
+q:[['Wat is het doel van de schrijver?',['de lezer overtuigen dat het telefoonverbod moet blijven','de lezer uitleggen hoe een telefoonkluisje werkt','de lezer vermaken met verhalen over de klas','de lezer informeren over de geschiedenis van de telefoon'],'In alinea 4 geeft de schrijver zijn mening en argumenten. Hij wil de lezer overtuigen.'],
+['In alinea 2 staat \'Bovendien\'. Welk verband geeft dat woord aan?',['een opsomming: er komt nog een argument bij','een tegenstelling','een oorzaak','een voorwaarde'],'Bovendien betekent: en daarnaast ook nog. Er komt een tweede argument bij.'],
+['In alinea 3 staat \'Volgens hen\'. Wie bedoelt de schrijver met hen?',['de tegenstanders van het verbod','de voorstanders van het verbod','de leraren in Utrecht','de ouders van de leerlingen'],'Hen verwijst terug naar het begin van de alinea: de tegenstanders.'],
+['Welke zin is een mening?',['In de klas heeft iedereen recht op een les zonder afleiding.','Sinds 2024 mogen leerlingen hun telefoon niet meer in de klas gebruiken.','Ze moeten hun toestel in een kluisje stoppen.','Een melding op je scherm duurt maar een paar seconden.'],'Over \'recht op een les zonder afleiding\' kun je het oneens zijn. De andere zinnen zijn feiten die je kunt nagaan.'],
+['Wat doet de schrijver in alinea 3?',['Hij noemt de argumenten van de tegenstanders.','Hij geeft zijn eigen mening.','Hij vat de tekst samen.','Hij noemt de argumenten van de voorstanders.'],'Alinea 3 begint met \'Tegenstanders vinden…\' en geeft hun argumenten.'],
+['Welke andere titel past het best bij de tekst?',['Rust in de klas: daarom blijft de telefoon weg','Zo maak je zelf een telefoonkluisje','Leerlingen uit Utrecht in actie','De eerste mobiele telefoon'],'De tekst bespreekt het verbod en eindigt met de mening dat het moet blijven.']]},
+{t:'Waarom vliegen ganzen in een V?',p:['(1) In het najaar zie je ze vaak hoog in de lucht: groepen ganzen die in de vorm van een V vliegen. Die vorm is geen toeval. Onderzoekers hebben ontdekt dat de vogels er veel energie mee besparen.','(2) Een vogel die met zijn vleugels slaat, maakt achter zich een draaiende luchtstroom. Aan de buitenkant van zijn vleugels gaat de lucht daardoor een beetje omhoog. Een gans die schuin achter een andere vliegt, krijgt van die opwaartse lucht een zetje. Hij hoeft dan minder hard te werken om in de lucht te blijven.','(3) Alleen de voorste gans krijgt geen hulp. Daarom wisselen de vogels regelmatig van plek. Een vermoeide leider zakt naar achteren en een uitgeruste gans neemt het over. Zo verdelen ze het zware werk eerlijk.','(4) Door samen te vliegen kunnen ganzen grote afstanden afleggen. Sommige soorten vliegen elk jaar duizenden kilometers van het hoge noorden naar warmere gebieden. Alleen zouden ze dat veel moeilijker volhouden.'],
+q:[['Wat is de hoofdgedachte van de tekst?',['Ganzen besparen energie door in een V te vliegen.','Ganzen vliegen in het najaar naar het noorden.','De voorste gans is altijd de sterkste.','Onderzoekers weten niet waarom ganzen in een V vliegen.'],'Dat staat al in alinea 1 en wordt in de rest van de tekst uitgelegd.'],
+['Wat betekent \'een zetje\' in alinea 2?',['een kleine duw omhoog','een harde klap','een korte rustpauze','een plek in de groep'],'De opwaartse lucht duwt de gans een beetje omhoog: een zetje.'],
+['Alinea 3 begint met \'Daarom wisselen de vogels regelmatig van plek.\' Welk verband geeft daarom aan?',['oorzaak en gevolg','tegenstelling','opsomming','vergelijking'],'De voorste gans krijgt geen hulp (oorzaak), daarom wisselen ze (gevolg).'],
+['Waarom wisselen de ganzen van plek?',['De voorste gans krijgt geen hulp en raakt sneller moe.','De voorste gans weet de weg niet.','Achteraan is de lucht kouder.','Ze willen de V-vorm groter maken.'],'Zie alinea 3: alleen de voorste krijgt geen hulp, dus die wordt vermoeid.'],
+['Wat vertelt alinea 4 vooral?',['wat het samen vliegen de ganzen oplevert','hoe de luchtstroom werkt','welke gans de leider is','wanneer onderzoekers dit ontdekten'],'Alinea 4 noemt het gevolg: ze kunnen grote afstanden afleggen.'],
+['Waar kun je deze tekst het best verwachten?',['in een natuurtijdschrift voor jongeren','in een reclamefolder','in een kookboek','in een stripverhaal'],'Het is een informatieve tekst over dieren, geschreven voor jongeren.']]},
+{t:'Moet de zomervakantie korter?',p:['Tekst 1 – Noor (12): \'Zes weken zomervakantie is veel te lang. Na drie weken verveel ik me al, en als de school weer begint, ben ik de helft van mijn sommen vergeten. Ik zou liever vier weken zomervakantie hebben en dan in het najaar een extra week vrij.\'','Tekst 2 – een onderwijsonderzoeker: \'Uit onderzoek blijkt dat leerlingen in een lange vakantie wat kennis verliezen, vooral bij rekenen. Toch is een kortere vakantie niet de enige oplossing. Scholen kunnen in de laatste weken voor de vakantie extra herhalen, en ouders kunnen kinderen in de zomer laten lezen. Een lange vakantie geeft gezinnen bovendien de kans om samen op reis te gaan.\''],
+q:[['Waarover zijn Noor en de onderzoeker het eens?',['In een lange vakantie vergeet je een deel van wat je geleerd hebt.','De zomervakantie moet korter worden.','Gezinnen moeten in de zomer op reis.','Kinderen vervelen zich niet in de vakantie.'],'Noor zegt dat ze sommen vergeet; de onderzoeker zegt dat leerlingen kennis verliezen.'],
+['Wat is het belangrijkste verschil tussen de twee teksten?',['Noor praat vanuit haar eigen ervaring, de onderzoeker vanuit onderzoek.','Noor is voor een lange vakantie, de onderzoeker tegen.','De onderzoeker verveelt zich ook.','Noor noemt meer oplossingen dan de onderzoeker.'],'Noor zegt \'ik verveel me\'. De onderzoeker begint met \'Uit onderzoek blijkt…\'.'],
+['Welke oplossing noemt alleen de onderzoeker?',['extra herhalen in de laatste weken voor de vakantie','een extra week vrij in het najaar','vier weken zomervakantie','meer sommen maken in de klas'],'Herhalen en laten lezen staan alleen in tekst 2. De extra week in het najaar is van Noor.'],
+['In tekst 2 staat \'Toch is een kortere vakantie niet de enige oplossing.\' Welk verband geeft toch aan?',['een tegenstelling','een oorzaak','een opsomming','een voorbeeld'],'Eerst: er is kennisverlies. Toch: dat betekent niet meteen dat de vakantie korter moet.'],
+['Wat wil Noor?',['vier weken zomervakantie en een extra week vrij in het najaar','zes weken zomervakantie','meer huiswerk in de zomer','helemaal geen zomervakantie'],'Dat staat in de laatste zin van tekst 1.']]}
+];
+function leesToets(){const ts=shuffle([0,1,2]).slice(0,2);const items=[];ts.forEach(ti=>{TXT[ti].q.forEach(([q,o,u])=>{const opts=shuffle([...o]);items.push({q,opts,a:opts.indexOf(o[0]),u,dom:'Tekst: '+TXT[ti].t,lvl:'2F',txt:ti})})});return items}
+
+/* ---------- schatting en KPI ---------- */
+function est(k){const ts=S.tests.filter(t=>t.v===k);if(!ts.length)return S.start[k];const base=ts[0].pct,rec=ts.slice(-3).reduce((a,t)=>a+t.pct,0)/Math.min(3,ts.length);return Math.max(40,Math.min(100,S.start[k]+0.6*(rec-base)))}
+function weighted(){return W.r*est('r')+W.l*est('l')+W.t*est('t')}
+const TGT=[{v:80,n:'havo',s:'schoolregel'},{v:85,n:'havo/vwo',s:'IEP'},{v:92,n:'vwo',s:'IEP'}];
+function nextTarget(w){return TGT.find(t=>w<t.v)}
+
+/* ---------- opslaan ---------- */
+let SB=null,UID=null;
+function setSync(t){const e=$('#sync');if(e)e.textContent=t}
+function saveState(){S.rev=(S.rev||0)+1;S.savedAt=new Date().toISOString();try{localStorage.setItem('oefenapp_state',JSON.stringify(S))}catch(e){}
+ if(!SB||!UID){setSync('niet online opgeslagen');return Promise.resolve(false)}setSync('opslaan…');
+ return SB.from('progress').upsert({user_id:UID,state:S,updated_at:new Date().toISOString()}).then(({error})=>{setSync(error?'opslaan mislukt, probeer later':'opgeslagen');return !error},()=>{setSync('offline: bewaard op dit apparaat');return false})}
+function saveReport(L){if(!SB||!UID)return;const r=L.rec;SB.from('reports').insert({user_id:UID,vak:r.v,pct:r.pct,goed:r.g,totaal:r.n,minuten:r.min,xp:L.xp||0,detail:{per:L.per,wrong:L.wrong,bw:L.bw,aw:L.aw,be:L.be,ae:L.ae,nb:L.nb,extra:L.extra}}).then(()=>{},()=>{})}
+
+/* ---------- render: meter ---------- */
+const pos=v=>Math.max(0,Math.min(100,(v-60)/40*100));
+function renderMeter(){
+ const w=weighted(),nt=nextTarget(w);
+ const dt=Math.round((parse('2027-01-26')-parse(TODAY))/864e5);
+ $('#aftel').innerHTML=dt>0?'<b>'+dt+'</b> dagen tot de toets':'Toetsweek';
+ $('#titel').textContent=w>=92?'Op vwo-niveau':w>=80?'Op weg naar vwo':'Op weg naar havo';
+ const sub=k=>{const e=est(k);return '<div class="sub"><div class="small" style="font-weight:600">'+VAK[k].n+' <span style="color:#566579;font-weight:400">· weegt '+W[k]*100+'%</span></div><b>'+nl(e,1)+'</b> <span class="small">'+(e>=80?VAK[k].lvl+' gehaald':'nog '+nl(80-e,1)+' tot '+VAK[k].lvl)+'</span><div class="bar"><i style="width:'+pos(e)+'%;background:var(--'+k+')"></i><span class="ln" style="left:'+pos(80)+'%"></span></div></div>'};
+ const n=S.tests.length;
+ $('#meter').innerHTML='<div class="mrow"><span class="big">'+nl(w,1)+'</span><span><b>gewogen indicatie</b><br><span class="small">'+(nt?'nog <b>'+nl(nt.v-w,1)+'</b> punt tot '+nt.n+' ('+nt.v+')':'boven de vwo-grens')+(w<80?' · '+nl(92-w,1)+' tot vwo':'')+'</span></span></div>'+
+ '<div class="gauge" role="img" aria-label="Gewogen indicatie '+nl(w,1)+' op een schaal van 60 tot 100"><div class="fill" style="width:'+pos(w)+'%"></div>'+TGT.map(t=>'<div class="mk" style="left:'+pos(t.v)+'%"><span>'+(t.n==='havo/vwo'?'h/v':t.n)+'</span><em>'+t.v+'</em></div>').join('')+'</div>'+
+ '<div class="subs">'+['r','l','t'].map(sub).join('')+'</div>'+
+ '<p class="note">'+(n?'Gebaseerd op '+n+' toets'+(n>1?'en':'')+'. ':'Nog geen toetsen gemaakt: de meter staat op de startscores. De eerste toets per onderdeel is de nulmeting. ')+'Dit is een schatting, geen voorspelling van de echte toetsscore.</p>';
+}
+
+/* ---------- spel ---------- */
+const LV=[0,100,250,450,700,1000,1400,1900,2500,3200,4000];
+const LN=['Starter','Doorzetter','Puzzelaar','Slimmerik','Kampioen','Havo-kandidaat','Havo-held','Vwo-kandidaat','Vwo-ster','Meester','Legende'];
+function level(xp){let i=0;while(i<LV.length-1&&xp>=LV[i+1])i++;const lo=LV[i],hi=LV[i+1]||LV[i]+1000;return{i,name:LN[i],lo,hi,p:Math.min(100,(xp-lo)/(hi-lo)*100)}}
+function streak(){const days=new Set(S.tests.map(t=>t.d));let n=0,d=parse(TODAY);if(!days.has(TODAY))d.setDate(d.getDate()-1);while(days.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
+const FLAME='<svg class="flame" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1c2 6 9 9 9 17a9 9 0 0 1-18 0c0-5 3-7 4-11 2 3 2 5 4 6 1-4 0-8 1-12z" fill="#ff7a1a"/><path d="M13 14c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-5 1 1 1 2 2 2 0-2-1-3 0-5z" fill="#ffd27a"/></svg>';
+const BADGES=[
+['eerste','Eerste toets','Maak je eerste toets',c=>S.tests.length>=1,'#4fb3e8'],
+['allround','Allrounder','Alle drie de onderdelen op één dag',c=>['r','l','t'].every(v=>S.tests.some(t=>t.d===TODAY&&t.v===v)),'#7b61d1'],
+['drie','Harde werker','3 toetsen op één dag',c=>S.tests.filter(t=>t.d===TODAY).length>=3,'#2b8fd0'],
+['reeks3','Vlammetje','3 dagen op rij geoefend',c=>streak()>=3,'#ff7a1a'],
+['reeks7','Vuurwerk','7 dagen op rij geoefend',c=>streak()>=7,'#e8501a'],
+['perfect','Foutloos','Een toets 100% goed',c=>c&&c.pct===100,'#f2b705'],
+['snel','Bliksem','Alles binnen de tijd en 75% goed',c=>c&&c.allIn&&c.clock&&c.pct>=75,'#1f7a4a'],
+['combo5','Combo 5','5 goed op rij',c=>S.bestCombo>=5,'#ff7a1a'],
+['combo10','Combo 10','10 goed op rij',c=>S.bestCombo>=10,'#b3261e'],
+['groei','Groeier','10 procentpunt beter dan je vorige toets',c=>c&&c.prev!==null&&c.pct>=c.prev+10,'#1f7a4a'],
+['xp500','500 XP','Verzamel 500 XP',c=>S.xp>=500,'#4fb3e8'],
+['xp1500','1500 XP','Verzamel 1500 XP',c=>S.xp>=1500,'#2b8fd0'],
+['t10','10 toetsen','Maak 10 toetsen',c=>S.tests.length>=10,'#7b61d1'],
+['t25','25 toetsen','Maak 25 toetsen',c=>S.tests.length>=25,'#5a3fbf'],
+['r1s','1S rekenen','Geschatte rekenscore 80 of hoger',c=>est('r')>=80,'#ff7a1a'],
+['l2f','2F lezen','Geschatte leesscore 80 of hoger',c=>est('l')>=80,'#2b8fd0'],
+['t2f','2F taal','Geschatte taalscore 80 of hoger',c=>est('t')>=80,'#7b61d1'],
+['havo','Havo!','Gewogen indicatie 80 of hoger',c=>weighted()>=80,'#1f7a4a'],
+['vwo','Vwo!','Gewogen indicatie 92 of hoger',c=>weighted()>=92,'#f2b705']];
+const medal=(col,on)=>'<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M14 2h7l4 12h-7zM32 2h-7l-4 12h7z" fill="'+(on?'#10223a':'#9aa7b6')+'"/><circle cx="23" cy="28" r="15" fill="'+col+'"/><circle cx="23" cy="28" r="10.5" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/><path d="M23 21l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff"/></svg>';
+function checkBadges(ctx){const nw=[];BADGES.forEach(b=>{if(!S.badges[b[0]]&&b[3](ctx)){S.badges[b[0]]=TODAY;nw.push(b)}});return nw}
+function renderGame(){const L=level(S.xp),st=streak(),nb=Object.keys(S.badges).length;
+ $('#game').innerHTML='<div class="lvl" style="--p:'+L.p+'%"><span>'+(L.i+1)+'</span></div><div class="gx"><b>'+L.name+'</b> <span class="small" style="opacity:.75">level '+(L.i+1)+'</span><div class="xpb"><i style="width:'+L.p+'%"></i></div><div class="small" style="opacity:.75;margin-top:3px">'+nl(S.xp)+' XP · nog '+nl(L.hi-S.xp)+' XP tot '+(LN[L.i+1]||'de top')+'</div></div><div class="gs">'+FLAME+'<b>'+st+'</b><small>dagen op rij</small></div><div class="gs b2"><b>'+nb+'/'+BADGES.length+'</b><small>badges</small></div>';
+ const td=S.tests.filter(t=>t.d===TODAY),hasR=td.some(t=>t.v==='r'),done=S.mission[TODAY];
+ const dots=[td.length>=1,td.length>=2,hasR];
+ $('#missie').innerHTML='<b style="font-family:Outfit">Missie van vandaag</b><span class="small">2 toetsen, waarvan minstens 1 rekentoets · beloning 50 XP</span><span class="dots">'+dots.map(x=>'<i class="'+(x?'on':'')+'"></i>').join('')+'</span>'+(done?'<b class="small" style="color:#1f7a4a">Gehaald! +50 XP</b>':'');
+ $('#badges').innerHTML=BADGES.map(b=>{const on=!!S.badges[b[0]];return '<div class="bd'+(on?'':' off')+'">'+medal(b[4],on)+'<b>'+b[1]+'</b><span>'+(on?'gehaald '+fmt(S.badges[b[0]]):b[2])+'</span></div>'}).join('');
+ $('#bcount').textContent=nb+' van de '+BADGES.length;
+ $('#clk').innerHTML='<span class="small mut">Klok per vraag:</span>'+[['aan','Normaal'],['ruim','Ruim (×1,5)'],['uit','Uit']].map(([k,n])=>'<button type="button" data-clock="'+k+'" aria-pressed="'+(S.clock===k)+'">'+n+'</button>').join('')+'<span class="small mut">Richtlijn: de echte IEP-toets heeft gemiddeld ruim 1 minuut per vraag.</span>'}
+function limitFor(it,first){if(S.clock==='uit')return null;let t;if(Q.v==='t')t=30;else if(Q.v==='r')t=(it.lvl==='1S'?90:60)+(/<table/.test(it.q)?20:0);else{t=50;if(first){const w=TXT[it.txt].p.join(' ').split(/\s+/).length;t+=Math.round(w*0.45)}}return Math.round(t*(S.clock==='ruim'?1.5:1))}
+/* confetti */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#ff7a1a','#4fb3e8','#7b61d1','#f2b705','#1f7a4a'];const ps=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,s:4+Math.random()*6,a:Math.random()*6,c:pick(cols)}));let f=0;(function step(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.a+=.1;x.fillStyle=p.c;x.save();x.translate(p.x+Math.sin(p.a)*8,p.y);x.rotate(p.a);x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++f<180)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)})()}
+
+/* ---------- toets ---------- */
+let Q=null,TICK=null;
+function startToets(v){const items=v==='r'?rekenToets():v==='l'?leesToets():taalToets();Q={v,items,i:0,res:new Array(items.length).fill(null),combo:0,xp:0,t0:Date.now()};$('#resultaat').hidden=true;$('#quiz').hidden=false;renderQ();$('#quiz').scrollIntoView({behavior:'smooth',block:'start'})}
+function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
+function renderQ(){stopTick();const it=Q.items[Q.i],n=Q.items.length,r=Q.res[Q.i];
+ const first=it.txt!==undefined&&(Q.i===0||Q.items[Q.i-1].txt!==it.txt);
+ const txt=it.txt!==undefined?'<div class="txt"><h3>'+esc(TXT[it.txt].t)+'</h3>'+TXT[it.txt].p.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>':'';
+ const lim=r?null:limitFor(it,first);
+ $('#quiz').innerHTML='<div class="qhead"><b>'+VAK[Q.v].n+' · vraag '+(Q.i+1)+' van '+n+'</b><span><span class="combo" id="cmb">'+(Q.combo>=2?'Combo '+Q.combo+'!':'')+'</span> <span class="small">'+Q.xp+' XP</span></span></div><div class="prog"><i style="width:'+(Q.i/n*100)+'%"></i></div>'+
+ (lim?'<div class="qhead small" style="margin-bottom:6px"><span class="mut">Tijd voor deze vraag'+(first?' (inclusief lezen)':'')+'</span><span class="ctime" id="ct"></span></div><div class="clock" id="clock"><i style="width:100%"></i></div>':'')+
+ txt+'<p class="qq">'+it.q+'</p><div class="opts">'+it.opts.map((o,j)=>{let c='';if(r){if(j===it.a)c=' ok';else if(j===r.sel)c=' no'}return '<button type="button" class="opt'+c+'" data-o="'+j+'"'+(r?' disabled':'')+'>'+esc(o.trim())+'</button>'}).join('')+'</div>'+
+ (r?'<div class="fb '+(r.ok?'ok':'no')+'"><b class="pop">'+(r.ok?'Goed! +'+r.xp+' XP':r.sel<0?'Tijd is op':'Helaas')+'</b>'+(r.ok&&r.bonus?' <span class="small">('+r.bonus+')</span>':'')+'<div>'+(r.ok?'':'Het goede antwoord is: <b>'+esc(it.opts[it.a].trim())+'</b>. ')+esc(it.u)+'</div></div>':'')+
+ '<div class="qnav"><button type="button" id="stop">Stoppen</button><button type="button" class="go" id="next"'+(r?'':' disabled')+'>'+(Q.i===n-1?'Bekijk je score':'Volgende')+'</button></div>';
+ if(lim){const t0=Date.now();Q.qs=t0;Q.lim=lim;const upd=()=>{const el=(Date.now()-t0)/1000,left=Math.max(0,lim-el);const ck=$('#clock');if(!ck)return stopTick();ck.firstChild.style.width=(left/lim*100)+'%';ck.className='clock'+(left<=0?' out':left<lim*.25?' warn':'');$('#ct').textContent=Math.ceil(left)+' s';if(left<=0){answer(-1)}};upd();TICK=setInterval(upd,250)}else{Q.qs=Date.now();Q.lim=null}}
+function answer(j){stopTick();const it=Q.items[Q.i];if(Q.res[Q.i])return;const t=(Date.now()-Q.qs)/1000,inTime=Q.lim?t<=Q.lim&&j>=0:true,ok=j===it.a;let xp=0,bonus=[];
+ if(ok){xp=10;if(Q.lim&&inTime){xp+=5;bonus.push('snel +5')}Q.combo++;if(Q.combo>=3){xp+=5;bonus.push('combo +5')}S.bestCombo=Math.max(S.bestCombo,Q.combo)}else Q.combo=0;
+ Q.xp+=xp;Q.res[Q.i]={sel:j,ok,inTime,xp,bonus:bonus.join(', ')};renderQ()}
+function finish(){stopTick();
+ const items=Q.items,per={};let g=0,allIn=true;const wrong=[];
+ items.forEach((it,i)=>{const r=Q.res[i]||{sel:-1,ok:false,inTime:false};if(r.ok)g++;if(!r.inTime)allIn=false;per[it.dom]=per[it.dom]||[0,0];per[it.dom][1]++;if(r.ok)per[it.dom][0]++;else wrong.push({q:it.q.replace(/<table[\s\S]*?<\/table>/,'(tabel)').replace(/<br>/g,' '),g:r.sel>=0?it.opts[r.sel]:'(tijd op)',c:it.opts[it.a],u:it.u})});
+ const before={w:weighted(),e:est(Q.v)},lvB=level(S.xp).i;
+ const prevT=[...S.tests].reverse().find(t=>t.v===Q.v);
+ const pct=Math.round(g/items.length*100);
+ let xp=Q.xp;const extra=[];if(pct===100){xp+=25;extra.push('foutloos +25')}
+ const rec={id:Date.now(),d:TODAY,v:Q.v,g,n:items.length,pct,min:Math.round((Date.now()-Q.t0)/60000),xp:0};
+ S.tests.push(rec);
+ const add=Q.v==='l'?new Set(items.map(x=>x.txt)).size:items.length;
+ const L=S.logs[TODAY]||{r:0,l:0,t:0};L[Q.v]=(L[Q.v]||0)+add;S.logs[TODAY]=L;
+ const td=S.tests.filter(t=>t.d===TODAY);if(!S.mission[TODAY]&&td.length>=2&&td.some(t=>t.v==='r')){S.mission[TODAY]=1;xp+=50;extra.push('missie +50')}
+ S.xp+=xp;rec.xp=xp;
+ const nb=checkBadges({pct,allIn,clock:S.clock!=='uit',prev:prevT?prevT.pct:null});
+ const lvA=level(S.xp).i;
+ S.last={rec,per,wrong,bw:before.w,be:before.e,aw:weighted(),ae:est(Q.v),xp,extra,nb:nb.map(b=>b[0]),lvup:lvA>lvB?lvA:null};S.showLast=true;
+ Q=null;$('#quiz').hidden=true;renderAll();showResult();if(pct>=75||nb.length||lvA>lvB)confetti();saveReport(S.last);saveState();
+}
+function showResult(){const L=S.last;if(!L||!S.showLast){$('#resultaat').hidden=true;return}const r=L.rec,v=r.v;const nt=nextTarget(L.aw);const d=L.aw-L.bw;
+ const first=S.tests.filter(t=>t.v===v).length===1;const nbs=(L.nb||[]).map(id=>BADGES.find(b=>b[0]===id)).filter(Boolean);
+ const cheer=r.pct===100?'Foutloos!':r.pct>=75?'Super gedaan!':r.pct>=50?'Goed bezig!':'Elke toets maakt je sterker.';
+ $('#res').innerHTML='<div class="rh"><span class="pct pop">'+r.pct+'%</span><div><h3>'+cheer+' '+VAK[v].n+': '+r.g+' van de '+r.n+' goed</h3><span class="small mut">'+fmt(r.d)+' · '+r.min+' min · <b style="color:var(--or)">+'+(L.xp||0)+' XP</b>'+((L.extra||[]).length?' ('+L.extra.join(', ')+')':'')+'</span></div></div>'+
+ (L.lvup!==null&&L.lvup!==undefined?'<p class="pop" style="font-family:Outfit;font-size:20px;margin:10px 0 0">Level omhoog! Je bent nu <b>'+LN[L.lvup]+'</b> (level '+(L.lvup+1)+').</p>':'')+
+ (nbs.length?'<div class="badges" style="margin-top:12px">'+nbs.map(b=>'<div class="bd pop">'+medal(b[4],true)+'<b>'+b[1]+'</b><span>nieuwe badge!</span></div>').join('')+'</div>':'')+
+ '<div class="kpis"><div class="kpi"><span class="small mut">Geschat '+VAK[v].n.toLowerCase()+'</span><b>'+nl(L.ae,1)+'</b><span class="small">'+(first?'nulmeting':(L.ae-L.be>=0?'+':'')+nl(L.ae-L.be,1)+' punt')+'</span></div><div class="kpi" style="border-color:var(--or)"><span class="small mut">Gewogen indicatie</span><b>'+nl(L.aw,1)+'</b><span class="small">'+(first?'nulmeting':(d>=0?'+':'')+nl(d,1)+' punt')+'</span></div><div class="kpi" style="border-color:var(--ok)"><span class="small mut">'+(nt?'Afstand tot '+nt.n:'Doel')+'</span><b>'+(nt?nl(nt.v-L.aw,1):'gehaald')+'</b><span class="small">'+(L.aw<92?'tot vwo: '+nl(92-L.aw,1):'vwo-grens gehaald')+'</span></div></div>'+
+ '<p class="small" style="margin:0 0 6px"><b>Per onderdeel:</b> '+Object.entries(L.per).map(([k,x])=>esc(k)+' '+x[0]+'/'+x[1]).join(' · ')+'</p>'+
+ (first?'<p class="small mut">Dit is de nulmeting voor '+VAK[v].n.toLowerCase()+'. Vanaf de volgende toets laat de meter zien hoeveel hij groeit.</p>':'')+
+ (L.wrong.length?'<details><summary style="font-size:17px">Bekijk de '+L.wrong.length+' fouten nog eens</summary>'+L.wrong.map(w=>'<div class="wrong"><div>'+esc(w.q)+'</div><div>Jouw antwoord: <span class="y">'+esc(String(w.g).trim()||'–')+'</span> · Goed: <span class="c">'+esc(w.c.trim())+'</span></div><div class="mut">'+esc(w.u)+'</div></div>').join('')+'</details>':'')+
+ '<div class="row"><button type="button" class="go" data-again="'+v+'">Nog een '+VAK[v].n.toLowerCase()+'toets</button><button type="button" id="sluit">Sluiten</button></div>';
+ $('#resultaat').hidden=false}
+
+/* ---------- vandaag ---------- */
+let cur=TODAY,draft={r:0,l:0,t:0};
+function renderToday(){const f=fase(cur),g=S.logs[cur]||{};draft={r:0,l:0,t:0};$('#datum').value=cur;
+ $('#vtitel').textContent=cur===TODAY?'Vandaag':fmt(cur);
+ $('#fase').textContent=f?'Fase: '+f.name+'. '+f.x:'Deze datum valt buiten het oefenplan.';
+ $('#tellers').innerHTML=['r','l','t'].map(k=>{const doel=f?f[k]:0,done=g[k]||0;return '<div class="ctr card"><h3>'+VAK[k].n+'</h3><div class="small mut" id="tg'+k+'">'+done+' van '+doel+' '+VAK[k].e+'</div><div class="mbar'+(doel&&done>=doel?' done':'')+'"><i style="width:'+(doel?Math.min(100,done/doel*100):0)+'%"></i></div><div class="small mut">Uit het boek erbij:</div><div class="step"><button type="button" data-k="'+k+'" data-d="-1" aria-label="min">−</button><input id="in'+k+'" type="number" min="0" inputmode="numeric" value="0" aria-label="'+VAK[k].n+' uit het boek"><button type="button" data-k="'+k+'" data-d="'+(k==='l'?1:5)+'">+'+(k==='l'?1:5)+'</button></div></div>'}).join('');
+ ['r','l','t'].forEach(k=>$('#in'+k).addEventListener('input',e=>{draft[k]=Math.max(0,parseInt(e.target.value)||0)}))}
+
+/* ---------- voortgang ---------- */
+function renderHist(){const ts=[...S.tests].reverse().slice(0,10);$('#hist tbody').innerHTML=ts.length?ts.map(t=>'<tr><td>'+esc(fmt(t.d))+'</td><td>'+VAK[t.v].n+'</td><td class="n">'+t.g+'/'+t.n+'</td><td class="n"><b>'+t.pct+'%</b></td></tr>').join(''):'<tr><td colspan="4" class="mut">Nog geen toetsen. Begin met een rekentoets.</td></tr>'}
+function drawChart(){const svg=$('#chart'),W0=svg.clientWidth,H=svg.clientHeight;if(!W0)return;const m={l:38,r:12,t:12,b:24};const by={r:[],l:[],t:[]};S.tests.forEach(t=>by[t.v].push(t));const maxN=Math.max(2,...Object.values(by).map(a=>a.length));
+ const x=i=>m.l+i*(W0-m.l-m.r)/(maxN-1),y=v=>m.t+(100-v)/100*(H-m.t-m.b);let s='';
+ [0,25,50,75,100].forEach(v=>{s+='<line x1="'+m.l+'" x2="'+(W0-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="currentColor" stroke-opacity="'+(v===75?.45:.12)+'"'+(v===75?' stroke-dasharray="5 4"':'')+'/><text x="'+(m.l-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".6">'+v+'%</text>'});
+ for(let i=0;i<maxN;i++)if(W0>420||i%2===0)s+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".5">'+(i+1)+'</text>';
+ const col={r:'#ff7a1a',l:'#2b8fd0',t:'#7b61d1'};
+ Object.entries(by).forEach(([k,a])=>{if(!a.length)return;s+='<polyline fill="none" stroke="'+col[k]+'" stroke-width="3" stroke-linejoin="round" points="'+a.map((t,i)=>x(i)+','+y(t.pct)).join(' ')+'"/>';a.forEach((t,i)=>{s+='<circle cx="'+x(i)+'" cy="'+y(t.pct)+'" r="5" fill="'+col[k]+'"><title>'+VAK[k].n+' toets '+(i+1)+': '+t.pct+'%</title></circle>'})});
+ if(!S.tests.length)s+='<text x="'+(W0/2)+'" y="'+(H/2)+'" text-anchor="middle" font-size="14" fill="currentColor" fill-opacity=".5">Hier komen de scores na de eerste toets</text>';
+ svg.style.color='var(--ink)';svg.innerHTML=s}
+const ro=new ResizeObserver(()=>drawChart());ro.observe($('#chart'));
+
+function renderStatic(){
+ $('#grenzen').innerHTML=GRENS.map(g=>'<tr><td>'+g[0]+'</td><td class="n">'+g[1]+'</td><td class="n">'+g[2]+'</td></tr>').join('');
+ $('#plan tbody').innerHTML=PLAN.map(p=>'<tr'+(TODAY>=p.from&&TODAY<=p.to?' style="background:var(--skyd)"':'')+'><td>'+fmt(p.from)+' – '+fmt(p.to)+'</td><td>'+p.name+'</td><td class="n">'+p.r+'</td><td class="n">'+p.l+'</td><td class="n">'+p.t+'</td></tr>').join('');
+ $('#startin').innerHTML='<p class="small" style="width:100%;margin:0">Laatste LVS-ontwikkelscores (pas aan als je de echte scores weet):</p>'+['r','l','t'].map(k=>'<label>'+VAK[k].n+'<input type="number" min="40" max="100" data-start="'+k+'" value="'+S.start[k]+'"></label>').join('');
+}
+function renderAll(){renderGame();renderMeter();renderToday();renderHist();drawChart()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('tb')){startToets(b.dataset.v);return}
+ if(b.dataset.again){startToets(b.dataset.again);return}
+ if(b.classList.contains('opt')){answer(Number(b.dataset.o));return}
+ if(b.dataset.clock){S.clock=b.dataset.clock;renderGame();saveState();return}
+ if(b.id==='next'){if(Q.i===Q.items.length-1)finish();else{Q.i++;renderQ()}return}
+  if(b.id==='stop'){stopTick();Q=null;$('#quiz').hidden=true;return}
+ if(b.id==='sluit'){S.showLast=false;$('#resultaat').hidden=true;return}
+ if(b.dataset.k){const k=b.dataset.k;draft[k]=Math.max(0,draft[k]+Number(b.dataset.d));$('#in'+k).value=draft[k];return}
+ if(b.id==='opslaan'){if(!draft.r&&!draft.l&&!draft.t)return;const L=S.logs[cur]||{r:0,l:0,t:0};['r','l','t'].forEach(k=>L[k]=(L[k]||0)+draft[k]);S.logs[cur]=L;renderToday();$('#melding').textContent='Opslaan…';saveState().then(ok=>{$('#melding').textContent=ok?'Opgeslagen':'Op dit apparaat bewaard'})}
+});
+$('#datum').addEventListener('change',e=>{if(e.target.value){cur=e.target.value;renderToday()}});
+let tS;document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.start;if(!k)return;const v=parseInt(e.target.value);if(v>=40&&v<=100){S.start[k]=v;renderMeter();clearTimeout(tS);tS=setTimeout(saveState,800)}});
+
+renderStatic();
+window.__GEN=GEN;window.__T=T;window.__TXT=TXT;
+
+/* ---------- ouders ---------- */
+const sha=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('oefenapp:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+let ouderOpen=false,REPS=[];
+const naam=()=>S.naam||'je kind';
+function weekStats(){const d=parse(TODAY);d.setDate(d.getDate()-6);const from=iso(d);const ts=S.tests.filter(t=>t.d>=from);return{n:ts.length,min:ts.reduce((a,t)=>a+(t.min||0),0),days:new Set(ts.map(t=>t.d)).size}}
+function reportText(r){const det=r.detail||{};const per=Object.entries(det.per||{}).map(([k,x])=>k+' '+x[0]+'/'+x[1]).join(', ');const nt=nextTarget(det.aw||weighted());
+ return 'Oefenrapport '+naam()+' – '+VAK[r.vak].n+' ('+new Date(r.created_at).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})+')\n'+
+ 'Score: '+r.goed+' van de '+r.totaal+' goed ('+r.pct+'%) in '+r.minuten+' min, +'+r.xp+' XP\n'+(per?'Per onderdeel: '+per+'\n':'')+
+ 'Gewogen indicatie: '+nl(det.aw||weighted(),1)+(nt?' (nog '+nl(nt.v-(det.aw||weighted()),1)+' tot '+nt.n+')':'')+'\n'+
+ ((det.wrong||[]).length?'Fouten om te bespreken:\n'+det.wrong.slice(0,6).map(w=>'- '+w.q.replace(/<[^>]+>/g,' ').slice(0,90)+' → goed: '+String(w.c).trim()).join('\n'):'Alles goed!')}
+async function loadReports(){if(!SB)return;const {data}=await SB.from('reports').select('*').order('created_at',{ascending:false}).limit(40);REPS=data||[]}
+async function renderOuders(){const el=$('#ouders');
+ if(!ouderOpen){el.innerHTML='<section class="band"><div class="wrap" style="max-width:460px"><div class="card"><h2>Ouderpagina</h2>'+(S.ouderPin?'<p class="mut">Vul de ouder-pincode in.</p>':'<p class="mut">Kies een pincode voor de ouderpagina (minstens 4 cijfers). Zo komt '+esc(naam())+' hier niet per ongeluk.</p>')+'<form id="pinform" class="row"><input type="password" inputmode="numeric" id="pin" autocomplete="off" minlength="4" required style="width:160px"><button class="go" type="submit">'+(S.ouderPin?'Openen':'Pincode instellen')+'</button></form><div class="err" id="pinerr"></div></div></div></section>';return}
+ await loadReports();const w=weighted(),nt=nextTarget(w),ws=weekStats();
+ const kpi=(l,v,sub,c)=>'<div class="kpi" style="border-color:'+(c||'var(--sky)')+'"><span class="small mut">'+l+'</span><b>'+v+'</b><span class="small">'+sub+'</span></div>';
+ el.innerHTML='<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0">Voortgang van '+esc(naam())+'</h2><button type="button" id="ouderdicht">Ouderpagina sluiten</button></div>'+
+ '<div class="kpis">'+kpi('Gewogen indicatie',nl(w,1),nt?'nog '+nl(nt.v-w,1)+' tot '+nt.n:'boven vwo-grens','var(--or)')+kpi('Deze week',ws.n+' toetsen',ws.min+' minuten op '+ws.days+' dagen')+kpi('Dagen op rij',streak(),nl(S.xp)+' XP · level '+(level(S.xp).i+1),'var(--ok)')+'</div>'+
+ '<div class="kpis">'+['r','l','t'].map(k=>{const ts=S.tests.filter(t=>t.v===k);const last=ts.slice(-1)[0];return kpi(VAK[k].n,nl(est(k),1),(last?'laatste toets '+last.pct+'%':'nog geen toets')+' · doel '+VAK[k].lvl+' = 80','var(--'+k+')')}).join('')+'</div>'+
+ '<h2 style="margin-top:18px">Rapporten na elke toets</h2>'+(REPS.length?REPS.map((r,i)=>'<details class="card" style="margin-bottom:8px;padding:10px 14px"><summary style="font-size:16px">'+new Date(r.created_at).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' · '+VAK[r.vak].n+' · <b>'+r.pct+'%</b> ('+r.goed+'/'+r.totaal+') · '+r.minuten+' min</summary><pre style="white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;margin:8px 0">'+esc(reportText(r))+'</pre><div class="row" style="margin-top:4px"><a class="go" style="display:inline-grid;place-items:center;text-decoration:none;min-height:44px;border-radius:12px;padding:0 16px" href="https://wa.me/?text='+encodeURIComponent(reportText(r))+'" target="_blank" rel="noopener">Delen via WhatsApp</a><a style="display:inline-grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 16px;color:inherit;text-decoration:none" href="mailto:?subject='+encodeURIComponent('Oefenrapport '+naam())+'&body='+encodeURIComponent(reportText(r))+'">Mailen</a><button type="button" data-copy="'+i+'">Kopiëren</button></div></details>').join(''):'<p class="mut">Nog geen rapporten. Na de volgende toets verschijnt hier automatisch een rapport.</p>')+
+ '<details style="margin-top:16px"><summary>Instellingen</summary><div class="row"><label class="small">Naam van het kind <input id="knaam" value="'+esc(S.naam||'')+'" style="width:180px"></label><button type="button" id="naamsave">Opslaan</button></div>'+
+ '<div class="row"><button type="button" id="pinreset">Pincode wijzigen</button><button type="button" id="logout">Uitloggen op dit apparaat</button></div>'+
+ '<p class="small mut" style="margin-top:14px">Gegevens van het oude dashboard overnemen: plak de reservekopie (JSON) hieronder.</p><textarea id="imp" rows="4" style="width:100%;font:13px monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:inherit"></textarea><div class="row"><button type="button" id="impgo">Overnemen</button><span class="small" id="impmsg"></span></div></details>'+
+ '</div></section>'}
+async function route(){const r=location.hash==='#ouders'?'ouders':'kind';$('#kind').hidden=r!=='kind';$('#ouders').hidden=r!=='ouders';document.querySelectorAll('[data-route]').forEach(b=>b.setAttribute('aria-current',b.dataset.route===r?'page':'false'));if(r==='ouders')await renderOuders();else ouderOpen=false}
+addEventListener('hashchange',route);
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.route){location.hash=b.dataset.route==='ouders'?'ouders':'';if(b.dataset.route==='kind')route();return}
+ if(b.id==='ouderdicht'){ouderOpen=false;location.hash='';return}
+ if(b.dataset.copy!==undefined){try{await navigator.clipboard.writeText(reportText(REPS[+b.dataset.copy]));b.textContent='Gekopieerd'}catch(x){}return}
+ if(b.id==='naamsave'){S.naam=$('#knaam').value.trim().slice(0,40);await saveState();renderOuders();return}
+ if(b.id==='pinreset'){S.ouderPin=null;ouderOpen=false;await saveState();renderOuders();return}
+ if(b.id==='logout'){await SB.auth.signOut();try{localStorage.removeItem('oefenapp_state')}catch(x){}location.hash='';location.reload();return}
+ if(b.id==='impgo'){try{const d=JSON.parse($('#imp').value);if(!Array.isArray(d.tests))throw 0;const keep={naam:S.naam,ouderPin:S.ouderPin};S=Object.assign(S,d,keep);S.rev=Math.max(S.rev||0,d.rev||0);await saveState();$('#impmsg').textContent='Overgenomen: '+S.tests.length+' toetsen, '+S.xp+' XP.';renderAll()}catch(x){$('#impmsg').textContent='Dat is geen geldige reservekopie.'}return}
+});
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='pinform'){e.preventDefault();const v=$('#pin').value.trim();if(!/^\d{4,}$/.test(v)){$('#pinerr').textContent='Gebruik minstens 4 cijfers.';return}const h=await sha(v);if(!S.ouderPin){S.ouderPin=h;await saveState();ouderOpen=true}else if(h===S.ouderPin)ouderOpen=true;else{$('#pinerr').textContent='Onjuiste pincode.';return}renderOuders()}
+ if(e.target.id==='loginform'){e.preventDefault();$('#lerr').textContent='';const {error}=await SB.auth.signInWithPassword({email:$('#lmail').value.trim(),password:$('#lpass').value});if(error){$('#lerr').textContent='Inloggen mislukt: controleer e-mailadres en wachtwoord.';return}location.reload()}
+});
+async function pull(){if(!SB||!UID||Q)return;const {data,error}=await SB.from('progress').select('state').eq('user_id',UID).maybeSingle();if(error){setSync('offline');return}
+ if(data&&data.state&&(data.state.rev||0)>(S.rev||0)){S=Object.assign(S,data.state);try{localStorage.setItem('oefenapp_state',JSON.stringify(S))}catch(x){}renderAll();setSync('bijgewerkt')}
+ else if(!data||(S.rev||0)>((data.state||{}).rev||0)){if(S.tests.length||S.xp)await saveState()}else setSync('opgeslagen')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+async function boot(){renderAll();showResult();
+ const C=window.OEFENAPP_CONFIG||{};
+ if(!C.url||!C.key||!window.supabase){setSync('alleen op dit apparaat');route();return}
+ SB=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true}});
+ const {data:{session}}=await SB.auth.getSession();
+ if(!session){$('#login').hidden=false;return}
+ UID=session.user.id;await pull();route()}
+boot();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+}
+</script>
+</body>
+</html>
