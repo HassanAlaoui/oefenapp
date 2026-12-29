@@ -159,6 +159,9 @@ input{min-height:44px;border:1px solid var(--line);border-radius:10px;background
    <button class="tb pb" data-pv="l" type="button"><b>Proeftoets lezen</b><span>3 teksten · richttijd 25 minuten</span></button>
    <button class="tb pb" data-pv="t" type="button"><b>Proeftoets taal</b><span>20 vragen · richttijd 15 minuten</span></button>
   </div>
+  <h3 style="margin:18px 0 4px">Dictee</h3>
+  <p class="mut small" style="margin:0 0 8px">De app leest een woord en een zin voor. Jij typt het woord. Zet het geluid aan.</p>
+  <div class="choose"><button class="tb" id="dicteego" type="button"><b>Dictee</b><span>15 woorden · lastige woorden en werkwoorden</span></button></div>
   <div class="quiz card" id="quiz" hidden></div>
   <div id="zwak"></div>
   <div id="vaard"></div>
@@ -417,7 +420,7 @@ const T=[
 ];
 const INH=window.OEFEN_INHOUD||{SK:{},T2:[],TXT2:[]};const SK=INH.SK;
 const TSK=['ww-vt','ww-tt','ww-tt','ww-vd','ww-vd','ww-bijv','ww-vt','ww-vt','ww-vd','ww-tt','ww-tt','ww-tt','ww-bijv','ww-vd','ww-tt','ww-vt','ww-vt','ww-tt','ww-tt','komma','hoofdletters','leestekens','leestekens','apostrof','meervoud','meervoud','trema','leestekens','samenstelling','trema','verkleinwoord','komma','hoofdletters','ww-vd','ww-vt','leestekens','ww-bijv','trema'];
-T.forEach((r,i)=>{r[4]=TSK[i]});INH.T2.forEach(r=>T.push(r));
+T.forEach((r,i)=>{r[4]=TSK[i]});INH.T2.forEach(r=>T.push(r));(INH.T3||[]).forEach(r=>T.push(r));
 const taalItem=i=>{const [q,o,d,u,sk]=T[i];const opts=shuffle([...o]);return{q,opts,a:opts.indexOf(o[0]),u,dom:d,lvl:'2F',sk}};
 function taalToets(){const fo=focusOf('t');const fi=shuffle(T.map((x,i)=>fo.includes(x[4])?i:-1).filter(i=>i>=0)).slice(0,6);const rest=shuffle(T.map((x,i)=>i).filter(i=>!fi.includes(i))).slice(0,16-fi.length);return shuffle([...fi,...rest]).map(taalItem)}
 
@@ -445,7 +448,7 @@ q:[['Waarover zijn Noor en de onderzoeker het eens?',['In een lange vakantie ver
 ['Wat wil Noor?',['vier weken zomervakantie en een extra week vrij in het najaar','zes weken zomervakantie','meer huiswerk in de zomer','helemaal geen zomervakantie'],'Dat staat in de laatste zin van tekst 1.']]}
 ];
 function lezSk(q){if(/doel/.test(q))return'schrijfdoel';if(/verband/i.test(q))return'signaalwoorden';if(/bedoelt de schrijver met/.test(q))return'verwijswoorden';if(/mening\?/.test(q))return'feit-mening';if(/Wat doet de schrijver in alinea|Wat vertelt alinea/.test(q))return'tekstopbouw';if(/titel|hoofdgedachte/.test(q))return'hoofdgedachte';if(/betekent/.test(q))return'woordbetekenis';if(/eens\?|verschil tussen de twee|alleen de onderzoeker/.test(q))return'teksten-vergelijken';if(/Waar kun je deze tekst/.test(q))return'tekstsoort';return'informatie-zoeken'}
-TXT.forEach(t=>t.q.forEach(x=>{if(!x[3])x[3]=lezSk(x[0])}));INH.TXT2.forEach(t=>TXT.push(t));
+TXT.forEach(t=>t.q.forEach(x=>{if(!x[3])x[3]=lezSk(x[0])}));INH.TXT2.forEach(t=>TXT.push(t));(INH.TXT3||[]).forEach(t=>TXT.push(t));
 function leesItems(ti){return TXT[ti].q.map(([q,o,u,sk])=>{const opts=shuffle([...o]);return{q,opts,a:opts.indexOf(o[0]),u,dom:'Tekst: '+TXT[ti].t,lvl:'2F',txt:ti,sk}})}
 function leesToets(){const fo=focusOf('l');let first=fo.length?shuffle(TXT.map((t,i)=>t.q.some(x=>fo.includes(x[3]))?i:-1).filter(i=>i>=0))[0]:undefined;const all=shuffle(TXT.map((t,i)=>i).filter(i=>i!==first));const ts=(first!==undefined?[first,all[0]]:all.slice(0,2));return ts.flatMap(leesItems)}
 
@@ -546,6 +549,29 @@ function renderP(warn){stopTick();const it=Q.items[Q.i],n=Q.items.length,sel=Q.a
  (Q.i<n-1?'<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" id="plever">Inleveren</button></div>':'');
  const upd=()=>{const el=$('#ptime');if(!el)return stopTick();const s=Math.floor((Date.now()-Q.t0)/1000);el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');el.style.color=s>Q.richt*60?'var(--bad)':''};upd();TICK=setInterval(upd,1000)}
 function leverIn(){Q.items.forEach((it,i)=>{const j=Q.ans[i],ok=j===it.a;Q.res[i]={sel:j===null?-1:j,ok,inTime:true,xp:ok?10:0}});Q.xp=Q.res.reduce((a,r)=>a+r.xp,0);finish()}
+let DC=null;
+function spreek(t,slow){try{const ss=window.speechSynthesis;if(!ss)return false;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';const v=ss.getVoices().find(x=>/^nl/i.test(x.lang));if(v)u.voice=v;u.rate=slow?0.6:0.85;ss.speak(u);return true}catch(e){return false}}
+function startDictee(words){const all=INH.DICTEE||[];const list=words&&words.length?all.filter(d=>words.includes(d[0])):shuffle([...all]).slice(0,15);
+ DC={items:list,i:0,ans:new Array(list.length).fill(''),t0:Date.now()};Q=null;$('#resultaat').hidden=true;$('#quiz').hidden=false;renderD(true);$('#quiz').scrollIntoView({behavior:'smooth',block:'start'})}
+function zegD(slow){const d=DC.items[DC.i];return spreek(d[0]+'. '+d[1]+' '+d[0]+'.',slow)}
+function renderD(play){const n=DC.items.length,d=DC.items[DC.i];const ok=!!window.speechSynthesis;
+ $('#quiz').innerHTML='<div class="qhead"><b>Dictee · woord '+(DC.i+1)+' van '+n+'</b><span class="small">'+DC.ans.filter(Boolean).length+' ingevuld</span></div><div class="prog"><i style="width:'+(DC.i/n*100)+'%"></i></div>'+
+ (ok?'<div class="row" style="margin:14px 0"><button type="button" class="go" id="dluister">Luister</button><button type="button" id="dlangzaam">Langzaam</button></div>':'<div class="fb no">Dit apparaat kan niet voorlezen. Laat papa of mama het woord voorlezen: <b>'+esc(d[1])+'</b></div>')+
+ '<label class="small mut" for="dinput">Typ het woord:</label><input id="dinput" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" value="'+esc(DC.ans[DC.i])+'" style="width:100%;font-size:22px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;margin:6px 0 4px;background:var(--card);color:inherit">'+
+ '<div class="qnav"><button type="button" id="dprev"'+(DC.i===0?' disabled':'')+'>Vorige</button><button type="button" id="stop">Stoppen</button><button type="button" class="go" id="dnext">'+(DC.i===n-1?'Nakijken':'Volgende')+'</button></div>';
+ const inp=$('#dinput');inp.addEventListener('input',()=>{DC.ans[DC.i]=inp.value});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#dnext').click()}});
+ if(play&&ok)setTimeout(()=>{if(DC)zegD(false)},250);setTimeout(()=>{if(DC)inp.focus()},300)}
+function normD(x){return String(x||'').trim().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').toLowerCase()}
+function finishDictee(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}const items=DC.items;S.sk=S.sk||{};let g=0;const rows=[];const skr={};
+ items.forEach((d,i)=>{const ok=normD(DC.ans[i])===normD(d[0]);if(ok)g++;const h=S.sk[d[2]]=S.sk[d[2]]||[];h.push(ok?1:0);if(h.length>10)h.splice(0,h.length-10);skr[d[2]]=skr[d[2]]||[0,0];skr[d[2]][1]++;if(ok)skr[d[2]][0]++;rows.push({w:d[0],z:d[1],g:DC.ans[i],ok,sk:d[2]})});
+ const pct=Math.round(g/items.length*100);let xp=g*10+(pct===100?25:0);S.xp+=xp;S.dictee=(S.dictee||0)+1;const L0=S.logs[TODAY]||{r:0,l:0,t:0};L0.t=(L0.t||0)+items.length;S.logs[TODAY]=L0;
+ const wrong=rows.filter(r=>!r.ok);DC=null;
+ if(SB&&UID)SB.from('reports').insert({user_id:UID,vak:'t',pct,goed:g,totaal:items.length,minuten:0,xp,detail:{dictee:true,skr,wrong:wrong.map(r=>({q:r.z,g:r.g||'(leeg)',c:r.w,u:'',sk:r.sk}))}}).then(()=>{},()=>{});
+ saveState();renderAll();$('#quiz').hidden=true;$('#resultaat').hidden=false;
+ $('#res').innerHTML='<div class="rh"><span class="pct">'+pct+'%</span><div><b style="font-family:Outfit;font-size:22px">Dictee: '+g+' van de '+items.length+' goed</b><div class="small">+'+xp+' XP</div></div></div>'+
+ (wrong.length?'<h3 style="margin:14px 0 6px">Zo schrijf je deze woorden</h3>'+wrong.map(r=>'<div class="wrong"><div>Jij schreef: <span class="y">'+esc(r.g||'(leeg)')+'</span> · Goed: <span class="c">'+esc(r.w)+'</span></div><div class="mut">'+esc(r.z)+'</div>'+(SK[r.sk]?'<div class="small">'+esc(SK[r.sk].kid)+'</div>':'')+'</div>').join(''):'<p class="pop" style="font-family:Outfit;font-size:20px">Alles goed!</p>')+
+ '<div class="row">'+(wrong.length?'<button type="button" class="go" id="dopnieuw" data-w="'+esc(wrong.map(r=>r.w).join('|'))+'">Oefen deze woorden nog eens</button>':'')+'<button type="button" id="dicteego2">Nieuw dictee</button><button type="button" id="sluit">Sluiten</button></div>';
+ $('#resultaat').scrollIntoView({behavior:'smooth',block:'start'})}
 function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
 function renderQ(){stopTick();const it=Q.items[Q.i],n=Q.items.length,r=Q.res[Q.i];
  const first=it.txt!==undefined&&(Q.i===0||Q.items[Q.i-1].txt!==it.txt);
@@ -642,6 +668,13 @@ function renderAll(){renderGame();renderMeter();renderToday();renderHist();drawC
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.pv){startProef(b.dataset.pv);return}
+ if(b.id==='dicteego'||b.id==='dicteego2'){startDictee();return}
+ if(b.id==='dopnieuw'){startDictee(b.dataset.w.split('|'));return}
+ if(DC&&b.id==='dluister'){zegD(false);return}
+ if(DC&&b.id==='dlangzaam'){zegD(true);return}
+ if(DC&&b.id==='dprev'){DC.i=Math.max(0,DC.i-1);renderD(true);return}
+ if(DC&&b.id==='dnext'){if(DC.i===DC.items.length-1)finishDictee();else{DC.i++;renderD(true)}return}
+ if(DC&&b.id==='stop'){try{speechSynthesis.cancel()}catch(e){}DC=null;$('#quiz').hidden=true;return}
  if(b.dataset.popt!==undefined&&Q&&Q.proef){Q.ans[Q.i]=Number(b.dataset.popt);renderP();return}
  if(b.dataset.pgo!==undefined&&Q&&Q.proef){Q.i=Number(b.dataset.pgo);renderP();return}
  if(b.id==='pprev'){Q.i=Math.max(0,Q.i-1);renderP();return}
@@ -673,7 +706,7 @@ const naam=()=>S.naam||'je kind';
 function weekStats(){const d=parse(TODAY);d.setDate(d.getDate()-6);const from=iso(d);const ts=S.tests.filter(t=>t.d>=from);return{n:ts.length,min:ts.reduce((a,t)=>a+(t.min||0),0),days:new Set(ts.map(t=>t.d)).size}}
 function reportText(r){const det=r.detail||{};const per=Object.entries(det.per||{}).map(([k,x])=>k+' '+x[0]+'/'+x[1]).join(', ');const nt=nextTarget(det.aw||weighted());
  const sk=Object.entries(det.skr||{}).filter(([k,x])=>x[0]<x[1]&&SK[k]).sort((a,b)=>(a[1][0]/a[1][1])-(b[1][0]/b[1][1])).slice(0,4).map(([k,x])=>SK[k].n+' ('+x[0]+'/'+x[1]+')');
- return (det.oef?'Oefenronde ':det.proef?'Proeftoets ':'Oefenrapport ')+naam()+' – '+VAK[r.vak].n+' ('+new Date(r.created_at).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})+')\n'+
+ return (det.dictee?'Dictee ':det.oef?'Oefenronde ':det.proef?'Proeftoets ':'Oefenrapport ')+naam()+' – '+VAK[r.vak].n+' ('+new Date(r.created_at).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})+')\n'+
  'Score: '+r.goed+' van de '+r.totaal+' goed ('+r.pct+'%) in '+r.minuten+' min, +'+r.xp+' XP\n'+(per?'Per onderdeel: '+per+'\n':'')+(sk.length?'Extra oefenen: '+sk.join(', ')+'\n':'')+
  'Gewogen indicatie: '+nl(det.aw||weighted(),1)+(nt?' (nog '+nl(nt.v-(det.aw||weighted()),1)+' tot '+nt.n+')':'')+'\n'+
  ((det.wrong||[]).length?'Fouten om te bespreken:\n'+det.wrong.slice(0,6).map(w=>'- '+w.q.replace(/<[^>]+>/g,' ').slice(0,90)+' → goed: '+String(w.c).trim()).join('\n'):'Alles goed!')}
@@ -717,7 +750,7 @@ document.addEventListener('submit',async e=>{
  if(e.target.id==='pinform'){e.preventDefault();const v=$('#pin').value.trim();if(!/^\d{4,}$/.test(v)){$('#pinerr').textContent='Gebruik minstens 4 cijfers.';return}const h=await sha(v);if(!S.ouderPin){S.ouderPin=h;await saveState();ouderOpen=true}else if(h===S.ouderPin)ouderOpen=true;else{$('#pinerr').textContent='Onjuiste pincode.';return}renderOuders()}
  if(e.target.id==='loginform'){e.preventDefault();$('#lerr').textContent='';const {error}=await SB.auth.signInWithPassword({email:$('#lmail').value.trim(),password:$('#lpass').value});if(error){$('#lerr').textContent='Inloggen mislukt: controleer e-mailadres en wachtwoord.';return}location.reload()}
 });
-async function pull(){if(!SB||!UID||Q)return;const {data,error}=await SB.from('progress').select('state').eq('user_id',UID).maybeSingle();if(error){setSync('offline');return}
+async function pull(){if(!SB||!UID||Q||DC)return;const {data,error}=await SB.from('progress').select('state').eq('user_id',UID).maybeSingle();if(error){setSync('offline');return}
  if(data&&data.state&&(data.state.rev||0)>(S.rev||0)){S=Object.assign(S,data.state);try{localStorage.setItem('oefenapp_state',JSON.stringify(S))}catch(x){}renderAll();setSync('bijgewerkt')}
  else if(!data||(S.rev||0)>((data.state||{}).rev||0)){if(S.tests.length||S.xp)await saveState()}else setSync('opgeslagen')}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
