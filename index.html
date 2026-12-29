@@ -121,6 +121,9 @@ input{min-height:44px;border:1px solid var(--line);border-radius:10px;background
 .opt{text-align:left;padding:10px 14px;min-height:48px;font-size:16px}
 .opt[aria-pressed=true]{border:2px solid var(--ink);background:var(--skyd);font-weight:600}
 .qnav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.pgrid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.pgrid button{min-width:40px;min-height:40px;padding:0 6px;border-radius:10px}.pgrid button.d{background:var(--skyd);border-color:var(--sky)}.pgrid button.cur{outline:3px solid var(--or)}
+.opt.sel{border:2px solid var(--sky);background:color-mix(in srgb,var(--sky) 18%,transparent);font-weight:600}
+.pb{border-style:dashed}
 .go{background:var(--ink);color:var(--bg);border:0;font-weight:600;padding:0 22px}
 .go:disabled{opacity:.4}
 .clock{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:-4px 0 12px;position:relative}
@@ -148,6 +151,13 @@ input{min-height:44px;border:1px solid var(--line);border-radius:10px;background
    <button class="tb" data-v="r" type="button"><b>Rekenen</b><span>16 opgaven, nieuwe getallen bij elke toets. Nadruk op verhoudingen en verbanden (1S).</span></button>
    <button class="tb" data-v="l" type="button"><b>Begrijpend lezen</b><span>2 teksten met vragen over doel, verbanden, verwijzingen en mening.</span></button>
    <button class="tb" data-v="t" type="button"><b>Taalverzorging</b><span>16 vragen over werkwoordspelling, spelling en leestekens.</span></button>
+  </div>
+  <h3 style="margin:18px 0 4px">Proeftoets: zoals de echte toets</h3>
+  <p class="mut small" style="margin:0 0 8px">Geen goed of fout tussendoor. Je mag terug naar een vraag en je antwoord veranderen, net als bij de echte IEP-toets. Pas na inleveren zie je je score en de uitleg. Een proeftoets telt 3 keer zo zwaar mee in je geschatte score.</p>
+  <div class="choose" id="pchoose">
+   <button class="tb pb" data-pv="r" type="button"><b>Proeftoets rekenen</b><span>20 opgaven · richttijd 25 minuten</span></button>
+   <button class="tb pb" data-pv="l" type="button"><b>Proeftoets lezen</b><span>3 teksten · richttijd 25 minuten</span></button>
+   <button class="tb pb" data-pv="t" type="button"><b>Proeftoets taal</b><span>20 vragen · richttijd 15 minuten</span></button>
   </div>
   <div class="quiz card" id="quiz" hidden></div>
   <div id="zwak"></div>
@@ -440,7 +450,7 @@ function leesItems(ti){return TXT[ti].q.map(([q,o,u,sk])=>{const opts=shuffle([.
 function leesToets(){const fo=focusOf('l');let first=fo.length?shuffle(TXT.map((t,i)=>t.q.some(x=>fo.includes(x[3]))?i:-1).filter(i=>i>=0))[0]:undefined;const all=shuffle(TXT.map((t,i)=>i).filter(i=>i!==first));const ts=(first!==undefined?[first,all[0]]:all.slice(0,2));return ts.flatMap(leesItems)}
 
 /* ---------- schatting en KPI ---------- */
-function est(k){const ts=S.tests.filter(t=>t.v===k);if(!ts.length)return S.start[k];const base=ts[0].pct,rec=ts.slice(-3).reduce((a,t)=>a+t.pct,0)/Math.min(3,ts.length);return Math.max(40,Math.min(100,S.start[k]+0.6*(rec-base)))}
+function est(k){const ts=S.tests.filter(t=>t.v===k);if(!ts.length)return S.start[k];const base=ts[0].pct,last=ts.slice(-4),wt=t=>t.p?3:1,rec=last.reduce((a,t)=>a+wt(t)*t.pct,0)/last.reduce((a,t)=>a+wt(t),0);return Math.max(40,Math.min(100,S.start[k]+0.6*(rec-base)))}
 function weighted(){return W.r*est('r')+W.l*est('l')+W.t*est('t')}
 const TGT=[{v:80,n:'havo',s:'schoolregel'},{v:85,n:'havo/vwo',s:'IEP'},{v:92,n:'vwo',s:'IEP'}];
 function nextTarget(w){return TGT.find(t=>w<t.v)}
@@ -451,7 +461,7 @@ function setSync(t){const e=$('#sync');if(e)e.textContent=t}
 function saveState(){S.rev=(S.rev||0)+1;S.savedAt=new Date().toISOString();try{localStorage.setItem('oefenapp_state',JSON.stringify(S))}catch(e){}
  if(!SB||!UID){setSync('niet online opgeslagen');return Promise.resolve(false)}setSync('opslaan…');
  return SB.from('progress').upsert({user_id:UID,state:S,updated_at:new Date().toISOString()}).then(({error})=>{setSync(error?'opslaan mislukt, probeer later':'opgeslagen');return !error},()=>{setSync('offline: bewaard op dit apparaat');return false})}
-function saveReport(L){if(!SB||!UID)return;const r=L.rec;SB.from('reports').insert({user_id:UID,vak:r.v,pct:r.pct,goed:r.g,totaal:r.n,minuten:r.min,xp:L.xp||0,detail:{per:L.per,skr:L.skr,oef:L.oef,wrong:L.wrong,bw:L.bw,aw:L.aw,be:L.be,ae:L.ae,nb:L.nb,extra:L.extra}}).then(()=>{},()=>{})}
+function saveReport(L){if(!SB||!UID)return;const r=L.rec;SB.from('reports').insert({user_id:UID,vak:r.v,pct:r.pct,goed:r.g,totaal:r.n,minuten:r.min,xp:L.xp||0,detail:{per:L.per,skr:L.skr,oef:L.oef,proef:L.proef,wrong:L.wrong,bw:L.bw,aw:L.aw,be:L.be,ae:L.ae,nb:L.nb,extra:L.extra}}).then(()=>{},()=>{})}
 
 /* ---------- render: meter ---------- */
 const pos=v=>Math.max(0,Math.min(100,(v-60)/40*100));
@@ -520,6 +530,22 @@ function oefenItems(keys){const ks=[].concat(keys);const v=SK[ks[0]].vak;let ite
  else{const tis=shuffle(TXT.map((t,i)=>t.q.some(x=>ks.includes(x[3]))?i:-1).filter(i=>i>=0)).slice(0,2);items=tis.flatMap(leesItems)}
  return{v,items}}
 function startToets(v,oef){let items;if(oef){const o=oefenItems(oef);v=o.v;items=shuffle(o.items);if(v==='l'){const by={};items.forEach(x=>(by[x.txt]=by[x.txt]||[]).push(x));items=Object.values(by).flat()}}else items=v==='r'?rekenToets():v==='l'?leesToets():taalToets();Q={v,items,i:0,res:new Array(items.length).fill(null),combo:0,xp:0,t0:Date.now(),oef:oef?[].concat(oef):null};$('#resultaat').hidden=true;$('#quiz').hidden=false;renderQ();$('#quiz').scrollIntoView({behavior:'smooth',block:'start'})}
+function startProef(v){let items;if(v==='r'){items=rekenToets();const have=new Set(items.map(x=>x.q));let g=0;while(items.length<20&&g++<200){const i=Math.floor(Math.random()*GEN.length);const it=genItem(i);if(!have.has(it.q)){have.add(it.q);items.push(it)}}}
+ else if(v==='t'){items=shuffle(T.map((x,i)=>i)).slice(0,20).map(taalItem)}
+ else{items=shuffle(TXT.map((t,i)=>i)).slice(0,3).flatMap(leesItems)}
+ Q={v,items,i:0,res:new Array(items.length).fill(null),ans:new Array(items.length).fill(null),combo:0,xp:0,t0:Date.now(),oef:null,proef:true,richt:v==='t'?15:25};
+ $('#resultaat').hidden=true;$('#quiz').hidden=false;renderP();$('#quiz').scrollIntoView({behavior:'smooth',block:'start'})}
+function renderP(warn){stopTick();const it=Q.items[Q.i],n=Q.items.length,sel=Q.ans[Q.i],open=Q.ans.filter(x=>x===null).length;
+ const txt=it.txt!==undefined?'<div class="txt"><h3>'+esc(TXT[it.txt].t)+'</h3>'+TXT[it.txt].p.map(p=>/^<table/.test(p)?p:'<p>'+esc(p)+'</p>').join('')+'</div>':'';
+ $('#quiz').innerHTML='<div class="qhead"><b>Proeftoets '+VAK[Q.v].n.toLowerCase()+' · vraag '+(Q.i+1)+' van '+n+'</b><span class="small"><span id="ptime"></span> / richttijd '+Q.richt+' min</span></div>'+
+ '<div class="pgrid" aria-label="Vragen">'+Q.items.map((x,i)=>'<button type="button" data-pgo="'+i+'" class="'+(Q.ans[i]!==null?'d':'')+(i===Q.i?' cur':'')+'" aria-label="Vraag '+(i+1)+(Q.ans[i]!==null?', beantwoord':', nog open')+'">'+(i+1)+'</button>').join('')+'</div>'+
+ '<p class="small mut" style="margin:-4px 0 8px">Blauw = beantwoord. Tik op een nummer om naar die vraag te gaan. Nog open: '+open+'.</p>'+
+ txt+'<p class="qq">'+it.q+'</p><div class="opts">'+it.opts.map((o,j)=>'<button type="button" class="popt opt'+(sel===j?' sel':'')+'" data-popt="'+j+'" aria-pressed="'+(sel===j)+'">'+esc(o.trim())+'</button>').join('')+'</div>'+
+ (warn?'<div class="fb no"><b>Je hebt nog '+open+' '+(open===1?'vraag':'vragen')+' open.</b> Een open vraag telt als fout. Wil je toch inleveren?<div class="row" style="margin-top:8px"><button type="button" class="go" id="pleverja">Ja, inleveren</button><button type="button" id="pterug">Nee, verder maken</button></div></div>':'')+
+ '<div class="qnav"><button type="button" id="pprev"'+(Q.i===0?' disabled':'')+'>Vorige</button><button type="button" id="stop">Stoppen</button>'+(Q.i<n-1?'<button type="button" class="go" id="pnext">Volgende</button>':'<button type="button" class="go" id="plever">Inleveren</button>')+'</div>'+
+ (Q.i<n-1?'<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" id="plever">Inleveren</button></div>':'');
+ const upd=()=>{const el=$('#ptime');if(!el)return stopTick();const s=Math.floor((Date.now()-Q.t0)/1000);el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');el.style.color=s>Q.richt*60?'var(--bad)':''};upd();TICK=setInterval(upd,1000)}
+function leverIn(){Q.items.forEach((it,i)=>{const j=Q.ans[i],ok=j===it.a;Q.res[i]={sel:j===null?-1:j,ok,inTime:true,xp:ok?10:0}});Q.xp=Q.res.reduce((a,r)=>a+r.xp,0);finish()}
 function stopTick(){if(TICK){clearInterval(TICK);TICK=null}}
 function renderQ(){stopTick();const it=Q.items[Q.i],n=Q.items.length,r=Q.res[Q.i];
  const first=it.txt!==undefined&&(Q.i===0||Q.items[Q.i-1].txt!==it.txt);
@@ -544,15 +570,15 @@ function finish(){stopTick();
  const prevT=[...S.tests].reverse().find(t=>t.v===Q.v);
  const pct=Math.round(g/items.length*100);
  let xp=Q.xp;const extra=[];if(pct===100){xp+=25;extra.push('foutloos +25')}
- const rec={id:Date.now(),d:TODAY,v:Q.v,g,n:items.length,pct,min:Math.round((Date.now()-Q.t0)/60000),xp:0};
+ const rec={id:Date.now(),d:TODAY,v:Q.v,g,n:items.length,pct,min:Math.round((Date.now()-Q.t0)/60000),xp:0};if(Q.proef)rec.p=1;
  let record=false;if(!oef){const best=Math.max(-1,...S.tests.filter(t=>t.v===Q.v).map(t=>t.pct));if(best>=0&&pct>best){record=true;xp+=15;extra.push('nieuw record +15')}S.tests.push(rec)}else{S.oefen=(S.oefen||0)+1;if(pct>=75){xp+=10;extra.push('oefenbonus +10')}}
  const add=Q.v==='l'?new Set(items.map(x=>x.txt)).size:items.length;
  const L=S.logs[TODAY]||{r:0,l:0,t:0};L[Q.v]=(L[Q.v]||0)+add;S.logs[TODAY]=L;
  const td=S.tests.filter(t=>t.d===TODAY);if(!S.mission[TODAY]&&td.length>=2&&td.some(t=>t.v==='r')){S.mission[TODAY]=1;xp+=50;extra.push('missie +50')}
  S.xp+=xp;rec.xp=xp;
- const nb=checkBadges({pct,allIn,clock:S.clock!=='uit',prev:oef?null:(prevT?prevT.pct:null),oef:!!oef});
+ const nb=checkBadges({pct,allIn:allIn&&!Q.proef,clock:S.clock!=='uit'&&!Q.proef,prev:oef?null:(prevT?prevT.pct:null),oef:!!oef});
  const lvA=level(S.xp).i;
- S.last={rec,per,skr,wrong,all,oef,record,bw:before.w,be:before.e,aw:weighted(),ae:est(Q.v),xp,extra,nb:nb.map(b=>b[0]),lvup:lvA>lvB?lvA:null};S.showLast=true;
+ S.last={rec,per,skr,wrong,all,oef,record,proef:!!Q.proef,bw:before.w,be:before.e,aw:weighted(),ae:est(Q.v),xp,extra,nb:nb.map(b=>b[0]),lvup:lvA>lvB?lvA:null};S.showLast=true;
  Q=null;$('#quiz').hidden=true;renderAll();showResult();if(pct>=75||nb.length||lvA>lvB)confetti();saveReport(S.last);saveState();
 }
 function linksHtml(k){const s=SK[k];if(!s)return'';const W=(s.web||[]).map(l=>'<a href="'+l.u+'" target="_blank" rel="noopener">'+esc(l.t)+'</a>');const Y=(s.yt||[]).map(l=>'<a href="https://www.youtube.com/watch?v='+l.id+'" target="_blank" rel="noopener">'+esc(l.t)+'</a> <span class="small mut">('+esc(l.k)+', '+l.d+')</span>');
@@ -581,7 +607,7 @@ function showResult(){const L=S.last;if(!L||!S.showLast){$('#resultaat').hidden=
  '<p class="small" style="margin:0 0 6px"><b>Per onderdeel:</b> '+Object.entries(L.per).map(([k,x])=>esc(k)+' '+x[0]+'/'+x[1]).join(' · ')+'</p>'+
  (first&&!L.oef?'<p class="small mut">Dit is de nulmeting voor '+VAK[v].n.toLowerCase()+'. Vanaf de volgende toets laat de meter zien hoeveel hij groeit.</p>':'')+
  (L.record?'<p class="pop" style="font-family:Outfit;font-size:20px;margin:10px 0 0">Nieuw record voor '+VAK[v].n.toLowerCase()+'!</p>':'')+
- (L.oef?'<p class="small mut">Dit was een oefenronde. Die telt mee voor XP en je sterren, niet voor de schatting.</p>':'')+
+ (L.proef?'<p class="small" style="margin:8px 0 0"><b>Dit was een proeftoets.</b> Die telt 3 keer zo zwaar mee in je geschatte score, omdat hij het meest op de echte toets lijkt.</p>':'')+(L.oef?'<p class="small mut">Dit was een oefenronde. Die telt mee voor XP en je sterren, niet voor de schatting.</p>':'')+
  reviewHtml(L)+
  '<div class="row">'+(fk.length&&!L.oef?'<button type="button" class="go" data-oef="'+fk.join(',')+'">Oefen je fouten (+10 XP bonus)</button>':'')+'<button type="button" class="'+(fk.length&&!L.oef?'':'go')+'" data-again="'+v+'">Nog een '+VAK[v].n.toLowerCase()+'toets</button><button type="button" id="sluit">Sluiten</button></div>';
  $('#resultaat').hidden=false}
@@ -595,7 +621,7 @@ function renderToday(){const f=fase(cur),g=S.logs[cur]||{};draft={r:0,l:0,t:0};$
  ['r','l','t'].forEach(k=>$('#in'+k).addEventListener('input',e=>{draft[k]=Math.max(0,parseInt(e.target.value)||0)}))}
 
 /* ---------- voortgang ---------- */
-function renderHist(){const ts=[...S.tests].reverse().slice(0,10);$('#hist tbody').innerHTML=ts.length?ts.map(t=>'<tr><td>'+esc(fmt(t.d))+'</td><td>'+VAK[t.v].n+'</td><td class="n">'+t.g+'/'+t.n+'</td><td class="n"><b>'+t.pct+'%</b></td></tr>').join(''):'<tr><td colspan="4" class="mut">Nog geen toetsen. Begin met een rekentoets.</td></tr>'}
+function renderHist(){const ts=[...S.tests].reverse().slice(0,10);$('#hist tbody').innerHTML=ts.length?ts.map(t=>'<tr><td>'+esc(fmt(t.d))+'</td><td>'+VAK[t.v].n+(t.p?' <span class="small mut">(proeftoets)</span>':'')+'</td><td class="n">'+t.g+'/'+t.n+'</td><td class="n"><b>'+t.pct+'%</b></td></tr>').join(''):'<tr><td colspan="4" class="mut">Nog geen toetsen. Begin met een rekentoets.</td></tr>'}
 function drawChart(){const svg=$('#chart'),W0=svg.clientWidth,H=svg.clientHeight;if(!W0)return;const m={l:38,r:12,t:12,b:24};const by={r:[],l:[],t:[]};S.tests.forEach(t=>by[t.v].push(t));const maxN=Math.max(2,...Object.values(by).map(a=>a.length));
  const x=i=>m.l+i*(W0-m.l-m.r)/(maxN-1),y=v=>m.t+(100-v)/100*(H-m.t-m.b);let s='';
  [0,25,50,75,100].forEach(v=>{s+='<line x1="'+m.l+'" x2="'+(W0-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="currentColor" stroke-opacity="'+(v===75?.45:.12)+'"'+(v===75?' stroke-dasharray="5 4"':'')+'/><text x="'+(m.l-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".6">'+v+'%</text>'});
@@ -615,6 +641,14 @@ function renderAll(){renderGame();renderMeter();renderToday();renderHist();drawC
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pv){startProef(b.dataset.pv);return}
+ if(b.dataset.popt!==undefined&&Q&&Q.proef){Q.ans[Q.i]=Number(b.dataset.popt);renderP();return}
+ if(b.dataset.pgo!==undefined&&Q&&Q.proef){Q.i=Number(b.dataset.pgo);renderP();return}
+ if(b.id==='pprev'){Q.i=Math.max(0,Q.i-1);renderP();return}
+ if(b.id==='pnext'){Q.i=Math.min(Q.items.length-1,Q.i+1);renderP();return}
+ if(b.id==='plever'){if(Q.ans.some(x=>x===null))renderP(true);else leverIn();return}
+ if(b.id==='pleverja'){leverIn();return}
+ if(b.id==='pterug'){const k=Q.ans.findIndex(x=>x===null);if(k>=0)Q.i=k;renderP();return}
  if(b.classList.contains('tb')){startToets(b.dataset.v);return}
  if(b.dataset.again){startToets(b.dataset.again);return}
  if(b.dataset.oef){startToets(null,b.dataset.oef.split(','));return}
@@ -639,7 +673,7 @@ const naam=()=>S.naam||'je kind';
 function weekStats(){const d=parse(TODAY);d.setDate(d.getDate()-6);const from=iso(d);const ts=S.tests.filter(t=>t.d>=from);return{n:ts.length,min:ts.reduce((a,t)=>a+(t.min||0),0),days:new Set(ts.map(t=>t.d)).size}}
 function reportText(r){const det=r.detail||{};const per=Object.entries(det.per||{}).map(([k,x])=>k+' '+x[0]+'/'+x[1]).join(', ');const nt=nextTarget(det.aw||weighted());
  const sk=Object.entries(det.skr||{}).filter(([k,x])=>x[0]<x[1]&&SK[k]).sort((a,b)=>(a[1][0]/a[1][1])-(b[1][0]/b[1][1])).slice(0,4).map(([k,x])=>SK[k].n+' ('+x[0]+'/'+x[1]+')');
- return (det.oef?'Oefenronde ':'Oefenrapport ')+naam()+' – '+VAK[r.vak].n+' ('+new Date(r.created_at).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})+')\n'+
+ return (det.oef?'Oefenronde ':det.proef?'Proeftoets ':'Oefenrapport ')+naam()+' – '+VAK[r.vak].n+' ('+new Date(r.created_at).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})+')\n'+
  'Score: '+r.goed+' van de '+r.totaal+' goed ('+r.pct+'%) in '+r.minuten+' min, +'+r.xp+' XP\n'+(per?'Per onderdeel: '+per+'\n':'')+(sk.length?'Extra oefenen: '+sk.join(', ')+'\n':'')+
  'Gewogen indicatie: '+nl(det.aw||weighted(),1)+(nt?' (nog '+nl(nt.v-(det.aw||weighted()),1)+' tot '+nt.n+')':'')+'\n'+
  ((det.wrong||[]).length?'Fouten om te bespreken:\n'+det.wrong.slice(0,6).map(w=>'- '+w.q.replace(/<[^>]+>/g,' ').slice(0,90)+' → goed: '+String(w.c).trim()).join('\n'):'Alles goed!')}
