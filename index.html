@@ -121,7 +121,8 @@ input{min-height:44px;border:1px solid var(--line);border-radius:10px;background
 .txt h3{font-size:18px;margin-bottom:6px}.txt p{margin:0 0 8px}
 .qq{font-size:18px;font-weight:500;margin:0 0 12px}
 .qq table{border-collapse:collapse;font-size:15px;margin:8px 0}.qq td,.qq th{border:1px solid var(--line);padding:4px 8px;text-align:left}
-.opts{display:grid;gap:8px}
+.opts{display:grid;gap:8px;counter-reset:o}
+.opts .opt::before{counter-increment:o;content:counter(o,upper-alpha);display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-right:10px;border-radius:50%;border:2px solid currentColor;font-weight:700;font-size:14px;flex:none;vertical-align:middle}
 .opt{text-align:left;padding:10px 14px;min-height:48px;font-size:16px}
 .opt[aria-pressed=true]{border:2px solid var(--ink);background:var(--skyd);font-weight:600}
 .qnav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
@@ -769,7 +770,8 @@ function renderQ(){stopTick();const it=Q.items[Q.i],n=Q.n||Q.items.length,r=Q.re
  (lim?'<div class="qhead small" style="margin-bottom:6px"><span class="mut">Tijd voor deze vraag'+(first?' (inclusief lezen)':'')+'</span><span class="ctime" id="ct"></span></div><div class="clock" id="clock"><i style="width:100%"></i></div>':'')+
  txt+'<div class="qq">'+it.q+'</div><div class="opts">'+it.opts.map((o,j)=>{let c='';if(r){if(j===it.a)c=' ok';else if(j===r.sel)c=' no'}return '<button type="button" class="opt'+c+'" data-o="'+j+'"'+(r?' disabled':'')+'>'+esc(o.trim())+'</button>'}).join('')+'</div>'+
  (r?'<div class="fb '+(r.ok?'ok':'no')+'"><b class="pop">'+(r.ok?'Goed! +'+r.xp+' XP':r.sel<0?'Tijd is op':'Helaas')+'</b>'+(r.ok&&r.bonus?' <span class="small">('+r.bonus+')</span>':'')+'<div>'+(r.ok?'':'Het goede antwoord is: <b>'+esc(it.opts[it.a].trim())+'</b>. ')+esc(it.u)+(r&&!r.ok&&it.uf?'<div class="uf">'+it.uf+'</div>':'')+'</div></div>':'')+
- '<div class="qnav"><button type="button" id="stop">Stoppen</button><button type="button" class="go" id="next"'+(r?'':' disabled')+'>'+(Q.i===n-1?'Bekijk je score':'Volgende')+'</button></div>';
+ '<div class="qnav"><button type="button" id="stop">Stoppen</button><button type="button" class="go" id="next"'+(r?'':' disabled')+'>'+(Q.i===n-1?'Bekijk je score':'Volgende')+'</button></div>'+(r?'':'<p class="small mut" style="margin:6px 0 0">Tip: met het toetsenbord kies je met A, B, C of D.</p>');
+ if(r){const nx=$('#next');if(nx)nx.focus({preventScroll:true})}
  if(lim){const t0=Date.now();Q.qs=t0;Q.lim=lim;const upd=()=>{const el=(Date.now()-t0)/1000,left=Math.max(0,lim-el);const ck=$('#clock');if(!ck)return stopTick();ck.firstChild.style.width=(left/lim*100)+'%';ck.className='clock'+(left<=0?' out':left<lim*.25?' warn':'');$('#ct').textContent=Math.ceil(left)+' s';if(left<=0){answer(-1)}};upd();TICK=setInterval(upd,250)}else{Q.qs=Date.now();Q.lim=null}}
 function answer(j){stopTick();const it=Q.items[Q.i];if(Q.res[Q.i])return;const t=(Date.now()-Q.qs)/1000,inTime=Q.lim?t<=Q.lim&&j>=0:true,ok=j===it.a;let xp=0,bonus=[];
  if(ok){xp=10;if(Q.lim&&inTime){xp+=5;bonus.push('snel +5')}Q.combo++;if(Q.combo>=3){xp+=5;bonus.push('combo +5')}S.bestCombo=Math.max(S.bestCombo,Q.combo)}else Q.combo=0;
@@ -941,6 +943,8 @@ document.addEventListener('submit',async e=>{
 async function pull(){if(!SB||!UID||Q||DC)return;const {data,error}=await SB.from('progress').select('state').eq('user_id',UID).maybeSingle();if(error){setSync('offline');return}
  if(data&&data.state&&(data.state.rev||0)>(S.rev||0)){S=Object.assign(S,data.state);try{localStorage.setItem('oefenapp_state',JSON.stringify(S))}catch(x){}renderAll();setSync('bijgewerkt')}
  else if(!data||(S.rev||0)>((data.state||{}).rev||0)){if(S.tests.length||S.xp)await saveState()}else setSync('opgeslagen')}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const q=$('#quiz');if(!q||q.hidden||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;
+ const k='abcd'.indexOf(e.key.toLowerCase())>=0?'abcd'.indexOf(e.key.toLowerCase()):'1234'.indexOf(e.key);if(k<0||e.key.length!==1)return;const bs=q.querySelectorAll('.opts .opt');if(k<bs.length&&!bs[k].disabled){e.preventDefault();bs[k].click()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 async function boot(){renderAll();showResult();
  const C=window.OEFENAPP_CONFIG||{};
