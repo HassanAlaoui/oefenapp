@@ -326,7 +326,16 @@ const T2=[
 ['Welk verkleinwoord is goed?',['koninkje','koningje','koninggetje','koninkie'],'Spelling','Bij koning wordt de g een k, en dan komt er -je achter: koninkje. Zo ook: woning wordt woninkje.','verkleinwoord'],
 ['Welk verkleinwoord is goed?',['boompje','boomtje','boomje','boompie'],'Spelling','Na een m komt -pje: boom wordt boompje, net als raam en raampje.','verkleinwoord'],
 ['Wij hebben een … (klein) konijn.',['klein','kleine','kleinen','kleint'],'Spelling','Het konijn is een het-woord. Met een ervoor en in het enkelvoud komt er geen e: een klein konijn.','bijv-nw'],
-['We eten aan een … (lang) tafel.',['lange','lang','langen','langge'],'Spelling','De tafel is een de-woord. Dan krijgt het bijvoeglijk naamwoord altijd een e: een lange tafel.','bijv-nw']
+['We eten aan een … (lang) tafel.',['lange','lang','langen','langge'],'Spelling','De tafel is een de-woord. Dan krijgt het bijvoeglijk naamwoord altijd een e: een lange tafel.','bijv-nw'],
+['Ik heb gisteren mijn kamer … (opruimen)',['opgeruimd','opgeruimt','geopruimd','opgeruimdt'],'Werkwoordspelling','Bij opruimen komt ge- in het midden: op-ge-ruimd. De stam ruim eindigt op m. Die zit niet in \'t kofschip, dus een d.','ww-vd'],
+['De brief is gisteren al … (versturen)',['verstuurd','verstuurt','geverstuurd','verstuurdt'],'Werkwoordspelling','Werkwoorden die met ver- beginnen krijgen geen ge-. De stam verstuur eindigt op r. Die zit niet in \'t kofschip, dus verstuurd.','ww-vd'],
+['Wij hebben op het feest de hele avond … (dansen)',['gedanst','gedansd','gedanste','gedansen'],'Werkwoordspelling','De stam dans eindigt op s. De s zit in \'t kofschip, dus een t: gedanst.','ww-vd'],
+['Het meisje … naast mij zit, heet Noor.',['dat','die','wat','wie'],'Voornaamwoorden','Het is het meisje, een het-woord. Dan gebruik je dat.','voornaamwoorden'],
+['Alles … je vertelt, is waar.',['wat','dat','die','wie'],'Voornaamwoorden','Na alles, iets en niets gebruik je wat: alles wat je vertelt.','voornaamwoorden'],
+['Welk meervoud is goed? Eén weg, twee …',['wegen','weggen','wechen','weg\'s'],'Spelling','Weg wordt wegen, met één g. Net als dag en dagen.','meervoud'],
+['Welk meervoud is goed? Eén pyjama, twee …',['pyjama\'s','pyjamas','pyjamaas','pyjama-s'],'Spelling','Pyjama eindigt op een lange a. Dan krijgt het meervoud \'s, net als foto\'s.','meervoud'],
+['Welke schrijfwijze is goed?',['Willy\'s fiets','Willys fiets','Willy\' fiets','Willies fiets'],'Spelling','Willy eindigt op een y die je als ie zegt. Dan zet je een apostrof voor de s, net als bij baby\'s.','apostrof'],
+['Welk woord is goed geschreven? Op de heuvel staat een oude …',['ruïne','ruine','rüine','ruïene'],'Spelling','Je zegt ru-i-ne. De trema op de i laat zien dat daar een nieuwe klank begint.','trema']
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
