@@ -932,7 +932,7 @@ async function renderOuders(){const el=$('#ouders');
  ouderAandacht()+(window.ouderCoach?ouderCoach():'')+ouderFocus()+
  '<h2 style="margin-top:18px">Rapporten na elke toets</h2>'+(REPS.length?REPS.map((r,i)=>'<details class="card" style="margin-bottom:8px;padding:10px 14px"><summary style="font-size:16px">'+new Date(r.created_at).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})+' · '+VAK[r.vak].n+' · <b>'+r.pct+'%</b> ('+r.goed+'/'+r.totaal+') · '+r.minuten+' min</summary><pre style="white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;margin:8px 0">'+esc(reportText(r))+'</pre><div class="row" style="margin-top:4px"><a class="go" style="display:inline-grid;place-items:center;text-decoration:none;min-height:44px;border-radius:12px;padding:0 16px" href="https://wa.me/?text='+encodeURIComponent(reportText(r))+'" target="_blank" rel="noopener">Delen via WhatsApp</a><a style="display:inline-grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 16px;color:inherit;text-decoration:none" href="mailto:?subject='+encodeURIComponent('Oefenrapport '+naam())+'&body='+encodeURIComponent(reportText(r))+'">Mailen</a><button type="button" data-copy="'+i+'">Kopiëren</button></div></details>').join(''):'<p class="mut">Nog geen rapporten. Na de volgende toets verschijnt hier automatisch een rapport.</p>')+
  ouderGids()+
- '<details style="margin-top:16px"><summary>Instellingen</summary><div class="row"><label class="small">Naam van het kind <input id="knaam" value="'+esc(S.naam||'')+'" style="width:180px"></label><button type="button" id="naamsave">Opslaan</button></div>'+
+ '<details style="margin-top:16px"><summary>Instellingen</summary><div class="row"><label class="small">Naam van het kind <input id="knaam" value="'+esc(S.naam||'')+'" style="width:180px"></label></div><div class="row"><span class="small">Startscore (ontwikkelingsscore uit het leerlingvolgsysteem):</span>'+['r','l','t'].map(v=>'<label class="small">'+VAK[v].n+' <input id="ks_'+v+'" type="number" min="40" max="100" step="1" value="'+(S.start&&S.start[v]||70)+'" style="width:70px"></label>').join('')+'</div><div class="row"><button type="button" id="naamsave">Opslaan</button></div>'+
  '<div class="row"><button type="button" id="pinreset">Pincode wijzigen</button><button type="button" id="logout">Uitloggen op dit apparaat</button></div>'+
  '<p class="small mut" style="margin-top:14px">Gegevens van het oude dashboard overnemen: plak de reservekopie (JSON) hieronder.</p><textarea id="imp" rows="4" style="width:100%;font:13px monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:inherit"></textarea><div class="row"><button type="button" id="impgo">Overnemen</button><span class="small" id="impmsg"></span></div></details>'+
  '</div></section>'}
@@ -943,7 +943,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  if(b.id==='ouderdicht'){ouderOpen=false;location.hash='';return}
  if(b.dataset.copy!==undefined){try{await navigator.clipboard.writeText(reportText(REPS[+b.dataset.copy]));b.textContent='Gekopieerd'}catch(x){}return}
  if(b.id==='focussave'){const ks=[...document.querySelectorAll('[data-focus]:checked')].map(x=>x.dataset.focus);if(ks.length>3){$('#focusmsg').textContent='Kies maximaal 3 onderdelen.';return}S.focus=ks;await saveState();renderVaard();$('#focusmsg').textContent=ks.length?'Opgeslagen: '+ks.map(k=>SK[k].n).join(', '):'Geen nadruk meer.';return}
- if(b.id==='naamsave'){S.naam=$('#knaam').value.trim().slice(0,40);await saveState();renderOuders();return}
+ if(b.id==='naamsave'){S.naam=$('#knaam').value.trim().slice(0,40);S.start=S.start||{};['r','l','t'].forEach(v=>{const x=parseFloat($('#ks_'+v).value);if(x>=40&&x<=100)S.start[v]=x});await saveState();renderOuders();return}
  if(b.id==='pinreset'){S.ouderPin=null;ouderOpen=false;await saveState();renderOuders();return}
  if(b.id==='logout'){await SB.auth.signOut();try{localStorage.removeItem('oefenapp_state')}catch(x){}location.hash='';location.reload();return}
  if(b.id==='impgo'){try{const d=JSON.parse($('#imp').value);if(!Array.isArray(d.tests))throw 0;const keep={naam:S.naam,ouderPin:S.ouderPin};S=Object.assign(S,d,keep);S.rev=Math.max(S.rev||0,d.rev||0);await saveState();$('#impmsg').textContent='Overgenomen: '+S.tests.length+' toetsen, '+S.xp+' XP.';renderAll()}catch(x){$('#impmsg').textContent='Dat is geen geldige reservekopie.'}return}
@@ -964,7 +964,12 @@ async function boot(){renderAll();showResult();
  SB=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true}});
  const {data:{session}}=await SB.auth.getSession();
  if(!session){$('#login').hidden=false;return}
- UID=session.user.id;await pull();route()}
+ UID=session.user.id;
+  /* voortgang op dit apparaat hoort bij één account: andere account = schoon beginnen */
+  let fresh=false;if(S.owner&&S.owner!==UID)fresh=true;
+  else if(!S.owner&&(S.rev||0)>0){const {data,error}=await SB.from('progress').select('user_id').eq('user_id',UID).maybeSingle();if(!error&&!data)fresh=true}
+  if(fresh){let d={};try{d=JSON.parse($('#st').textContent)}catch(e){}S=Object.assign({rev:0,logs:{},tests:[],start:{r:70,l:70,t:70},last:null,showLast:false,xp:0,badges:{},bestCombo:0,clock:"aan",mission:{}},d);try{localStorage.removeItem('oefenapp_state')}catch(e){}}
+  S.owner=UID;await pull();S.owner=UID;route()}
 /* ================= Slimme coach: adaptief oefenen =================
    Per vaardigheid een niveau (theta, logit-schaal) dat na elk antwoord bijwerkt (Elo/Rasch).
    Kans op goed = 1/(1+e^-(theta - b)); b = moeilijkheid van de vraag.
