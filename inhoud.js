@@ -318,7 +318,15 @@ const T2=[
 ['Welke zin is goed geschreven?',['Als het morgen mooi weer is, gaan we naar het strand.','Als het morgen mooi weer is gaan, we naar het strand.','Als, het morgen mooi weer is, gaan we naar het strand.','Als het morgen mooi weer is. Gaan we naar het strand.'],'Leestekens','Twee werkwoorden botsen (is, gaan). Daartussen komt de komma.','komma'],
 ['Welke zin is goed geschreven?',['Ik koop appels, peren en bananen.','Ik koop appels, peren, en bananen.','Ik koop appels peren en bananen.','Ik koop, appels, peren en bananen.'],'Leestekens','In een opsomming zet je komma\'s tussen de woorden. Vóór en komt geen komma.','komma'],
 ['Welke zin is goed geschreven?',['Weet jij waar mijn sleutels zijn?','Weet jij waar mijn sleutels zijn.','Weet jij, waar mijn sleutels zijn?','weet jij waar mijn sleutels zijn?'],'Leestekens','Het is een vraag, dus een vraagteken. Een zin begint met een hoofdletter.','leestekens'],
-['Welke zin is goed geschreven?',['Op maandag ga ik met Tom naar Rotterdam.','Op Maandag ga ik met Tom naar Rotterdam.','Op maandag ga ik met tom naar Rotterdam.','Op maandag ga ik met Tom naar rotterdam.'],'Leestekens','Namen van mensen en steden krijgen een hoofdletter. Dagen niet.','hoofdletters']
+['Welke zin is goed geschreven?',['Op maandag ga ik met Tom naar Rotterdam.','Op Maandag ga ik met Tom naar Rotterdam.','Op maandag ga ik met tom naar Rotterdam.','Op maandag ga ik met Tom naar rotterdam.'],'Leestekens','Namen van mensen en steden krijgen een hoofdletter. Dagen niet.','hoofdletters'],
+['Welke schrijfwijze is goed?',['Max\' jas','Max\'s jas','Maxs jas','Maxes jas'],'Spelling','Max eindigt op een s-klank (x klinkt als ks). Dan schrijf je bij bezit alleen een apostrof: Max\' jas.','apostrof'],
+['Welke schrijfwijze is goed?',['Lisa\'s tas','Lisas tas','Lisa\' tas','Lisa tas\''],'Spelling','Lisa eindigt op een lange a. Dan zet je een apostrof voor de s, net als bij pizza\'s: Lisa\'s tas.','apostrof'],
+['Welk woord is goed geschreven? Ik trek mijn … aan, want het regent.',['regenjas','regen jas','regen-jas','regenjass'],'Spelling','Regen + jas maken samen één nieuw woord. Dat schrijf je aan elkaar: regenjas.','samenstelling'],
+['Welk woord is goed geschreven? Voor de training pak ik mijn … in.',['voetbalschoenen','voetbal schoenen','voetbal-schoenen','voetbalschoennen'],'Spelling','Voetbal + schoenen is één woord: voetbalschoenen. Schoenen met één n in het midden.','samenstelling'],
+['Welk verkleinwoord is goed?',['koninkje','koningje','koninggetje','koninkie'],'Spelling','Bij koning wordt de g een k, en dan komt er -je achter: koninkje. Zo ook: woning wordt woninkje.','verkleinwoord'],
+['Welk verkleinwoord is goed?',['boompje','boomtje','boomje','boompie'],'Spelling','Na een m komt -pje: boom wordt boompje, net als raam en raampje.','verkleinwoord'],
+['Wij hebben een … (klein) konijn.',['klein','kleine','kleinen','kleint'],'Spelling','Het konijn is een het-woord. Met een ervoor en in het enkelvoud komt er geen e: een klein konijn.','bijv-nw'],
+['We eten aan een … (lang) tafel.',['lange','lang','langen','langge'],'Spelling','De tafel is een de-woord. Dan krijgt het bijvoeglijk naamwoord altijd een e: een lange tafel.','bijv-nw']
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
