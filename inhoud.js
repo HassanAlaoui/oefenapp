@@ -308,7 +308,17 @@ const T2=[
 ['Gisteren … (branden) de kaarsen de hele avond.',['brandden','branden','brandde','brandten'],'Werkwoordspelling','Verleden tijd: stam brand + den = brandden (twee d\'s), meervoud.','ww-vt'],
 ['… jij morgen ook naar het feest? (gaan)',['Ga','Gaat','Gat','Gaad'],'Werkwoordspelling','Jij achter de persoonsvorm: geen t. Ga jij?','ww-tt'],
 ['Jij … (gaan) morgen ook naar het feest.',['gaat','ga','gaad','gaan'],'Werkwoordspelling','Jij vóór de persoonsvorm: stam + t. Jij gaat.','ww-tt'],
-['Welk woord is goed geschreven?',['Annes fiets','Anne\'s fiets','Annes\' fiets','Anne fiets\''],'Spelling','Een naam die niet op een s-klank eindigt krijgt alleen een s: Annes fiets.','apostrof']
+['Welk woord is goed geschreven?',['Annes fiets','Anne\'s fiets','Annes\' fiets','Anne fiets\''],'Spelling','Een naam die niet op een s-klank eindigt krijgt alleen een s: Annes fiets.','apostrof'],
+['Ik at een … (bakken) ei.',['gebakken','gebakte','gebakkene','gebakt'],'Werkwoordspelling','Het voltooid deelwoord van bakken is gebakken. Eindigt het op -en, dan komt er geen e bij.','ww-bijv'],
+['De … (repareren) fiets staat klaar.',['gerepareerde','gerepareerdde','gerepareerte','gerepareerd'],'Werkwoordspelling','Voltooid deelwoord: gerepareerd. Voor fiets komt er een e achter: gerepareerde.','ww-bijv'],
+['Het … (verven) hek is nog nat.',['geverfde','geverfte','geverfdde','geverft'],'Werkwoordspelling','In verven staat een v, geen f. Daarom schrijf je geverfd met een d. Met een e erachter: geverfde.','ww-bijv'],
+['De … (stoppen) trein reed weer verder.',['gestopte','gestopde','gestoppte','gestopt'],'Werkwoordspelling','De p zit in \'t kofschip, dus gestopt met een t. Met een e erachter: gestopte.','ww-bijv'],
+['Ik vond een … (vergeten) jas in de klas.',['vergeten','vergetene','vergeette','vergete'],'Werkwoordspelling','Vergeten is al het voltooid deelwoord. Het eindigt op -en, dus er komt geen e bij.','ww-bijv'],
+['Welke zin is goed geschreven?',['Ik wilde buiten spelen, maar het regende.','Ik wilde buiten spelen maar, het regende.','Ik wilde, buiten spelen maar het regende.','Ik wilde buiten spelen. maar het regende.'],'Leestekens','Twee zinnen met maar ertussen: de komma komt vóór maar.','komma'],
+['Welke zin is goed geschreven?',['Als het morgen mooi weer is, gaan we naar het strand.','Als het morgen mooi weer is gaan, we naar het strand.','Als, het morgen mooi weer is, gaan we naar het strand.','Als het morgen mooi weer is. Gaan we naar het strand.'],'Leestekens','Twee werkwoorden botsen (is, gaan). Daartussen komt de komma.','komma'],
+['Welke zin is goed geschreven?',['Ik koop appels, peren en bananen.','Ik koop appels, peren, en bananen.','Ik koop appels peren en bananen.','Ik koop, appels, peren en bananen.'],'Leestekens','In een opsomming zet je komma\'s tussen de woorden. Vóór en komt geen komma.','komma'],
+['Welke zin is goed geschreven?',['Weet jij waar mijn sleutels zijn?','Weet jij waar mijn sleutels zijn.','Weet jij, waar mijn sleutels zijn?','weet jij waar mijn sleutels zijn?'],'Leestekens','Het is een vraag, dus een vraagteken. Een zin begint met een hoofdletter.','leestekens'],
+['Welke zin is goed geschreven?',['Op maandag ga ik met Tom naar Rotterdam.','Op Maandag ga ik met Tom naar Rotterdam.','Op maandag ga ik met tom naar Rotterdam.','Op maandag ga ik met Tom naar rotterdam.'],'Leestekens','Namen van mensen en steden krijgen een hoofdletter. Dagen niet.','hoofdletters']
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
