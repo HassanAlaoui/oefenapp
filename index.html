@@ -994,7 +994,12 @@ window.UGEN=UGEN;window.__coach={th,S:()=>S,Q:()=>Q};
 function uItem(k){const c=UGEN.filter(u=>u[0]===k);if(!c.length)return null;const it=pick(c)[1]();it.sk=k;it.ch=1;return it}
 
 /* ---------- kies de volgende vraag ---------- */
-function skillsOf(v){return Object.keys(SK).filter(k=>SK[k].vak===v&&(v!=='r'||SKR.includes(k)||UGEN.some(u=>u[0]===k))&&(v!=='t'||T.some(x=>x[4]===k)))}
+function skillsOf(v){return Object.keys(SK).filter(k=>SK[k].vak===v&&(v!=='r'||SKR.includes(k)||UGEN.some(u=>u[0]===k))&&(v!=='t'||T.some(x=>x[4]===k))&&(v!=='l'||TXT.some(t=>t.q.some(x=>x[3]===k))))}
+/* lezen: kies 2 teksten met de meeste vragen over zwakke leesvaardigheden */
+function leesCoach(){const fo=focusOf('l'),w=k=>{const r=th(k);return (1-SIG(r.t))*1.2+(r.n<3?0.5:0)+(fo.includes(k)?0.6:0)};
+ const sc=TXT.map((t,i)=>[i,t.q.reduce((a,x)=>a+w(x[3]),0)/t.q.length+Math.random()*0.4]).sort((a,b)=>b[1]-a[1]);
+ return sc.slice(0,2).flatMap(([ti])=>{const its=leesItems(ti);const zw=[...new Set(its.map(x=>x.sk))].filter(k=>SK[k]&&th(k).t<0.9).sort((a,b)=>th(a).t-th(b).t).slice(0,2).map(k=>SK[k].n.toLowerCase());
+  if(its[0])its[0].note=zw.length?'De coach koos deze tekst, want er zitten vragen in over: '+zw.join(' en ')+'.':'De coach koos deze tekst voor jou.';return its})}
 function itemFor(v,k,target,easy){
  if(v==='r'){const cand=[];SKR.forEach((s,i)=>{if(s===k){try{cand.push(genItem(i))}catch(e){}}});const u=uItem(k);if(u)cand.push(u);if(!cand.length)return null;
   cand.forEach(c=>c._d=Math.abs(bOf(c)-target)+Math.random()*0.3);if(easy)cand.forEach(c=>c._d=bOf(c)+Math.random()*0.2);cand.sort((a,b)=>a._d-b._d);return cand[0]}
@@ -1010,7 +1015,7 @@ function choose(){const v=Q.v,last=Q.items.slice(-3).map(x=>x.sk),fo=focusOf(v);
 window.coachNext=function(){Q.items.push(choose());Q.res.push(null)};
 
 window.startCoach=function(v){S.sk=S.sk||{};Q={v,items:[],i:0,res:[],combo:0,xp:0,t0:Date.now(),oef:['coach'],coach:1,n:v==='r'?14:16,usedT:new Set(),streak:{},tip:{},start:{},done:{}};
- skillsOf(v).forEach(k=>Q.start[k]=th(k).t);coachNext();$('#resultaat').hidden=true;$('#quiz').hidden=false;renderQ();$('#quiz').scrollIntoView({behavior:'smooth',block:'start'})};
+ skillsOf(v).forEach(k=>Q.start[k]=th(k).t);if(v==='l'){Q.items=leesCoach();Q.res=new Array(Q.items.length).fill(null);Q.n=Q.items.length}else coachNext();$('#resultaat').hidden=true;$('#quiz').hidden=false;renderQ();$('#quiz').scrollIntoView({behavior:'smooth',block:'start'})};
 
 /* ---------- haken in de bestaande app ---------- */
 const _answer=answer;answer=function(j){const was=Q&&Q.res[Q.i];_answer(j);if(!Q||!Q.coach||was)return;const it=Q.items[Q.i],r=Q.res[Q.i];if(!r||Q.done[Q.i])return;Q.done[Q.i]=1;
@@ -1039,17 +1044,17 @@ const _show=showResult;showResult=function(){_show();const L=S.last;if(!L||!L.co
   (c.un?'<p class="small" style="margin:6px 0 0">Uitdagingsvragen: <b>'+c.u+' van de '+c.un+'</b> goed.</p>':'<p class="small" style="margin:6px 0 0">Nog geen uitdagingsvragen deze keer. Die komen als je een onderdeel een paar keer goed doet.</p>')+
   (c.st?'<p class="small" style="margin:4px 0 0">'+c.st+' keer kreeg je een makkelijkere vraag met tip, om weer grip te krijgen.</p>':'')+
   (c.ch.length?'<ul class="small" style="margin:6px 0 0;padding-left:18px">'+c.ch.map(x=>'<li>'+esc(SK[x[0]].n)+': '+x[1]+' → <b>'+x[2]+'</b>'+(x[3]?' ↑':' ↓')+'</li>').join('')+'</ul>':'')+(c.gr&&c.gr.length?'<p class="small" style="margin:6px 0 0"><b>Vooruitgegaan in:</b> '+c.gr.map(esc).join(', ')+'</p>':'')+(!c.ch.length&&!(c.gr&&c.gr.length)?'<p class="small mut" style="margin:4px 0 0">Geen niveau veranderd. Elke ronde telt mee, dus ga zo door.</p>':'');
- const row=el.querySelector('.row:last-of-type');if(row){row.parentNode.insertBefore(box,row);const ag=row.querySelector('[data-again]');if(ag){ag.removeAttribute('data-again');ag.dataset.coach=Q?Q.v:(L.rec&&L.rec.v)||'r';ag.textContent='Nog een slimme ronde'}}else el.appendChild(box)};
+ const sl=el.querySelector('#sluit'),row=sl?sl.parentNode:el.querySelector('.row:last-of-type');if(row){row.parentNode.insertBefore(box,row);const ag=row.querySelector('[data-again]');if(ag){ag.removeAttribute('data-again');ag.dataset.coach=Q?Q.v:(L.rec&&L.rec.v)||'r';ag.textContent='Nog een slimme ronde'}}else el.appendChild(box)};
 
 /* ---------- kaart op de beginpagina en op de ouderpagina ---------- */
 function rows(v){return skillsOf(v).map(k=>[k,th(k)]).filter(x=>x[1].n>0)}
 window.renderCoach=function(){const el=$('#coach');if(!el)return;
- const lst=['r','t'].flatMap(v=>rows(v));const by={op:[],ko:[],ui:[]};lst.forEach(([k,r])=>by[NIV(r.t).k].push(SK[k].n));
+ const lst=['r','t','l'].flatMap(v=>rows(v));const by={op:[],ko:[],ui:[]};lst.forEach(([k,r])=>by[NIV(r.t).k].push(SK[k].n));
  el.innerHTML='<div class="card coachcard" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-family:Outfit;font-size:20px">Slimme coach</b><span class="small mut">past zich aan jou aan</span></div>'+
- '<p class="small" style="margin:6px 0 8px">De coach kiest na elk antwoord een nieuwe vraag die past bij wat je kunt. Gaat het goed, dan wordt het moeilijker. Gaat het mis, dan helpt hij je met een tip en een makkelijkere vraag.</p>'+
- '<div class="row"><button type="button" class="go" data-coach="r">Slimme ronde rekenen</button><button type="button" class="go" data-coach="t">Slimme ronde taal</button></div>'+
+ '<p class="small" style="margin:6px 0 8px">De coach kiest na elk antwoord een nieuwe vraag die past bij wat je kunt. Gaat het goed, dan wordt het moeilijker. Gaat het mis, dan helpt hij je met een tip en een makkelijkere vraag. Bij lezen kiest hij teksten met vragen over wat je nog lastig vindt.</p>'+
+ '<div class="row"><button type="button" class="go" data-coach="r">Slimme ronde rekenen</button><button type="button" class="go" data-coach="t">Slimme ronde taal</button><button type="button" class="go" data-coach="l">Slimme ronde lezen</button></div>'+
  (lst.length?'<div class="nivs">'+[['ui','Uitdaging'],['ko','Op koers'],['op','Opbouwen']].map(([k,n])=>by[k].length?'<p class="small" style="margin:8px 0 0"><span class="niv" style="background:'+NIV(k==='ui'?2:k==='ko'?0:-2).c+'">'+n+'</span> '+by[k].slice(0,8).map(esc).join(', ')+(by[k].length>8?' en nog '+(by[k].length-8):'')+'</p>':'').join('')+'</div>':'')+'</div>'};
-window.ouderCoach=function(){const lst=['r','t'].flatMap(v=>rows(v)).sort((a,b)=>a[1].t-b[1].t);if(!lst.length)return '';
+window.ouderCoach=function(){const lst=['r','t','l'].flatMap(v=>rows(v)).sort((a,b)=>a[1].t-b[1].t);if(!lst.length)return '';
  return '<h2 style="margin-top:18px">Niveau volgens de slimme coach</h2><p class="small mut" style="margin:0 0 8px">Per onderdeel een niveau dat na elk antwoord bijwerkt, ook in gewone toetsen. Moeilijkere vragen tellen zwaarder mee. Opbouwen = krijgt makkelijkere vragen met tip; uitdaging = krijgt vragen op havo/vwo-niveau.</p><div class="card">'+
  lst.map(([k,r])=>{const n=NIV(r.t),p=Math.round(SIG(r.t-BLV['1S'])*100);return '<div class="row" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>'+esc(SK[k].n)+' <span class="small mut">('+VAK[SK[k].vak].n.toLowerCase()+', '+r.n+' antwoorden)</span></span><span><span class="niv" style="background:'+n.c+'">'+n.n+'</span> <span class="small mut">kans op goed bij 1S-vraag: '+p+'%</span></span></div>'}).join('')+'</div>'};
 const _ra=renderAll;renderAll=function(){_ra();try{renderCoach()}catch(e){console.error(e)}};
