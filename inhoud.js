@@ -375,6 +375,12 @@ const T2=[
 ['Welk woord is goed geschreven?',['eerlijk','eerlek','eerlijck','eerluk'],'Spelling','Je hoort aan het eind "luk", maar je schrijft -lijk: eerlijk, vrolijk, gevaarlijk.','spelling-woorden'],
 ['Welk woord is goed geschreven?',['gezondheid','gezondhijd','gezonheid','gezondhied'],'Spelling','Aan het eind schrijf je -heid, met ei en een d: gezondheid, waarheid. De d van gezond blijft ook staan.','spelling-woorden'],
 ['Het is vandaag erg … buiten. Welk woord is goed geschreven?',['koud','kaud','kout','kaut'],'Spelling','Koud schrijf je met ou. Aan het eind hoor je een t, maar je schrijft een d. Denk aan een woord uit dezelfde familie: kouder.','spelling-woorden'],
+['Welke schrijfwijze is goed?',['Kees\' broer','Kees\'s broer','Keess broer','Keeses broer'],'Spelling','Kees eindigt op een s. Dan schrijf je bij bezit alleen een apostrof: Kees\' broer, net als Thomas\' fiets.','apostrof'],
+['Welke schrijfwijze is goed?',['Timo\'s voetbal','Timos voetbal','Timo\' voetbal','Timo voetbal\''],'Spelling','Timo eindigt op een lange o. Dan zet je een apostrof voor de s, net als bij auto\'s: Timo\'s voetbal.','apostrof'],
+['Welke schrijfwijze is goed?',['Sems jas','Sem\'s jas','Sem\' jas','Sems\' jas'],'Spelling','Sem eindigt op een m, geen s-klank en geen lange klinker. Dan komt er gewoon een s achter: Sems jas.','apostrof'],
+['Welke zin is goed geschreven?',['Mijn juf vroeg of ik mee wilde doen.','Mijn juf vroeg of ik mee wilde doen?','Mijn juf vroeg: of ik mee wilde doen?','mijn juf vroeg of ik mee wilde doen.'],'Leestekens','Je vertelt wát de juf vroeg, maar je schrijft haar vraag niet letterlijk op. Dan is het geen echte vraag: je zet een punt.','leestekens'],
+['Welke zin is goed geschreven?',['Bram riep: \'Kijk, een regenboog!\'','Bram riep: \'kijk, een regenboog!\'','Bram riep \'Kijk, een regenboog\'!','Bram riep, kijk een regenboog!'],'Leestekens','Na riep een dubbele punt. Wat Bram roept staat tussen aanhalingstekens en begint met een hoofdletter. Het uitroepteken hoort bij wat hij roept, dus binnen de aanhalingstekens.','leestekens'],
+['Welke zin is goed geschreven?',['\'Hoe laat is het?\' vroeg Sanne.','\'Hoe laat is het,\' vroeg Sanne.','\'Hoe laat is het\' vroeg Sanne?','\'hoe laat is het?\' vroeg Sanne.'],'Leestekens','Sanne stelt een echte vraag, dus het vraagteken staat binnen de aanhalingstekens. Na vroeg Sanne komt een punt.','leestekens'],
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
