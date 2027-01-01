@@ -363,6 +363,12 @@ const T2=[
 ['De storm heeft de tent helemaal … (verwoesten)',['verwoest','verwoestt','verwoesd','geverwoest'],'Werkwoordspelling','Werkwoorden die met ver- beginnen krijgen geen ge-. De stam verwoest eindigt al op een t. Er komt geen tweede t bij: verwoest.','ww-vd'],
 ['Papa heeft mijn fiets … (repareren)',['gerepareerd','gerepareert','repareerd','gerepareerdt'],'Werkwoordspelling','Ge- + stam repareer + d. De r zit niet in \'t kofschip, dus een d: gerepareerd.','ww-vd'],
 ['Ik heb de hele avond … (zoeken) naar mijn sleutels.',['gezocht','gezoekt','gezoekd','gezochd'],'Werkwoordspelling','Zoeken is een sterk werkwoord: zoeken, zocht, gezocht. Dat woord moet je uit je hoofd kennen.','ww-vd'],
+['Welk verkleinwoord is goed?',['balletje','baltje','baletje','balpje'],'Spelling','Bal heeft een korte a en eindigt op een l. Dan verdubbel je de l en komt er -etje achter: balletje. Zo ook: pen wordt pennetje.','verkleinwoord'],
+['Welk verkleinwoord is goed?',['ringetje','rinkje','ringje','ringgetje'],'Spelling','Ring heeft een korte i en eindigt op ng. Dan komt er -etje achter: ringetje, net als ding en dingetje.','verkleinwoord'],
+['Welk verkleinwoord is goed?',['menuutje','menu\'tje','menutje','menuetje'],'Spelling','Menu eindigt op een lange u. Die verdubbel je en dan komt er -tje achter: menuutje, net als auto en autootje.','verkleinwoord'],
+['Welk woord is goed geschreven?',['eerlijk','eerlek','eerlijck','eerluk'],'Spelling','Je hoort aan het eind "luk", maar je schrijft -lijk: eerlijk, vrolijk, gevaarlijk.','spelling-woorden'],
+['Welk woord is goed geschreven?',['gezondheid','gezondhijd','gezonheid','gezondhied'],'Spelling','Aan het eind schrijf je -heid, met ei en een d: gezondheid, waarheid. De d van gezond blijft ook staan.','spelling-woorden'],
+['Het is vandaag erg … buiten. Welk woord is goed geschreven?',['koud','kaud','kout','kaut'],'Spelling','Koud schrijf je met ou. Aan het eind hoor je een t, maar je schrijft een d. Denk aan een woord uit dezelfde familie: kouder.','spelling-woorden'],
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
