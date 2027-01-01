@@ -351,6 +351,12 @@ const T2=[
 ['Ik … (antwoorden) altijd meteen op een berichtje.',['antwoord','antwoordt','antwoort','antwoorde'],'Werkwoordspelling','Bij ik schrijf je alleen de stam: ik antwoord.','ww-tt'],
 ['Mijn buurmeisje … (rijden) elke dag op de fiets naar school.',['rijdt','rijd','rijt','rijden'],'Werkwoordspelling','Mijn buurmeisje is zij: stam rijd + t = rijdt.','ww-tt'],
 ['Het … (lijken) wel of het gaat regenen.',['lijkt','lijk','lijkd','lijken'],'Werkwoordspelling','Het onderwerp is het: stam lijk + t = lijkt.','ww-tt'],
+['Welk woord is goed geschreven? Op zondag bakt papa een …',['pannenkoek','pannekoek','pannen koek','pannenkoeck'],'Spelling','Pan heeft als meervoud alleen pannen. Dan schrijf je -en- in het midden: pannenkoek. Aan elkaar, want het is één woord.','samenstelling'],
+['Welk woord is goed geschreven? Mijn boeken staan in de …',['boekenkast','boekekast','boeken kast','boekenkas'],'Spelling','Boek + kast is één woord. Het meervoud van boek is boeken, dus: boekenkast.','samenstelling'],
+['Welk woord is goed geschreven? Zaterdag geef ik een …',['verjaardagsfeest','verjaardagfeest','verjaardags feest','verjaardachsfeest'],'Spelling','Je hoort een s tussen verjaardag en feest. Die s schrijf je ook: verjaardagsfeest. Alles aan elkaar.','samenstelling'],
+['Opa draagt een … (goud) horloge.',['gouden','goude','goud','goudde'],'Spelling','Een horloge van goud is een gouden horloge. Zo ook: een houten stoel en een zilveren ring.','bijv-nw'],
+['Mijn … (nieuw) boek is erg spannend.',['nieuwe','nieuw','nieuwen','niewe'],'Spelling','Na mijn, jouw, zijn, haar, dit en dat krijgt het bijvoeglijk naamwoord altijd een e. Dus ook bij een het-woord: mijn nieuwe boek.','bijv-nw'],
+['In de pauze eet ik een … (lekker) broodje.',['lekker','lekkere','lekkerre','lekkeren'],'Spelling','Het is het broodje, een het-woord. Met een ervoor en in het enkelvoud komt er geen e: een lekker broodje.','bijv-nw'],
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
