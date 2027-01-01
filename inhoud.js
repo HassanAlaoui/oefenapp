@@ -357,6 +357,12 @@ const T2=[
 ['Opa draagt een … (goud) horloge.',['gouden','goude','goud','goudde'],'Spelling','Een horloge van goud is een gouden horloge. Zo ook: een houten stoel en een zilveren ring.','bijv-nw'],
 ['Mijn … (nieuw) boek is erg spannend.',['nieuwe','nieuw','nieuwen','niewe'],'Spelling','Na mijn, jouw, zijn, haar, dit en dat krijgt het bijvoeglijk naamwoord altijd een e. Dus ook bij een het-woord: mijn nieuwe boek.','bijv-nw'],
 ['In de pauze eet ik een … (lekker) broodje.',['lekker','lekkere','lekkerre','lekkeren'],'Spelling','Het is het broodje, een het-woord. Met een ervoor en in het enkelvoud komt er geen e: een lekker broodje.','bijv-nw'],
+['Vorige week … (fietsen) wij naar het strand.',['fietsten','fietsden','fietste','fiesten'],'Werkwoordspelling','De stam is fiets. De s zit in \'t kofschip, dus -te. Wij is meervoud, dus -ten: fietsten.','ww-vt'],
+['Mijn broer … (bellen) gisteren met opa.',['belde','belte','bellde','belden'],'Werkwoordspelling','De stam is bel. De l zit niet in \'t kofschip, dus -de. Mijn broer is één persoon: belde.','ww-vt'],
+['Vroeger … (leven) er dinosaurussen op aarde.',['leefden','leefte','leefde','leveden'],'Werkwoordspelling','De stam is leef, maar kijk naar het hele werkwoord: leven, met een v. De v zit niet in \'t kofschip, dus -de. Dinosaurussen is meervoud: leefden.','ww-vt'],
+['De storm heeft de tent helemaal … (verwoesten)',['verwoest','verwoestt','verwoesd','geverwoest'],'Werkwoordspelling','Werkwoorden die met ver- beginnen krijgen geen ge-. De stam verwoest eindigt al op een t. Er komt geen tweede t bij: verwoest.','ww-vd'],
+['Papa heeft mijn fiets … (repareren)',['gerepareerd','gerepareert','repareerd','gerepareerdt'],'Werkwoordspelling','Ge- + stam repareer + d. De r zit niet in \'t kofschip, dus een d: gerepareerd.','ww-vd'],
+['Ik heb de hele avond … (zoeken) naar mijn sleutels.',['gezocht','gezoekt','gezoekd','gezochd'],'Werkwoordspelling','Zoeken is een sterk werkwoord: zoeken, zocht, gezocht. Dat woord moet je uit je hoofd kennen.','ww-vd'],
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
