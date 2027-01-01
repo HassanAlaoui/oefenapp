@@ -387,6 +387,12 @@ const T2=[
 ['Welke zin is goed geschreven?',['Mijn juf vroeg of ik mee wilde doen.','Mijn juf vroeg of ik mee wilde doen?','Mijn juf vroeg: of ik mee wilde doen?','mijn juf vroeg of ik mee wilde doen.'],'Leestekens','Je vertelt wát de juf vroeg, maar je schrijft haar vraag niet letterlijk op. Dan is het geen echte vraag: je zet een punt.','leestekens'],
 ['Welke zin is goed geschreven?',['Bram riep: \'Kijk, een regenboog!\'','Bram riep: \'kijk, een regenboog!\'','Bram riep \'Kijk, een regenboog\'!','Bram riep, kijk een regenboog!'],'Leestekens','Na riep een dubbele punt. Wat Bram roept staat tussen aanhalingstekens en begint met een hoofdletter. Het uitroepteken hoort bij wat hij roept, dus binnen de aanhalingstekens.','leestekens'],
 ['Welke zin is goed geschreven?',['\'Hoe laat is het?\' vroeg Sanne.','\'Hoe laat is het,\' vroeg Sanne.','\'Hoe laat is het\' vroeg Sanne?','\'hoe laat is het?\' vroeg Sanne.'],'Leestekens','Sanne stelt een echte vraag, dus het vraagteken staat binnen de aanhalingstekens. Na vroeg Sanne komt een punt.','leestekens'],
+['Het water in de zee is nog erg … (koud).',['koud','koude','kouden','kout'],'Spelling','Staat het bijvoeglijk naamwoord niet vóór een zelfstandig naamwoord? Dan komt er geen e: het water is koud. Maar wel: het koude water.','bijv-nw'],
+['Dat … (wit) paard heet Sterre.',['witte','wit','wite','witten'],'Spelling','Na dat, dit, het en de krijgt het bijvoeglijk naamwoord een e. Wit heeft een korte i, dus de t wordt dubbel: witte.','bijv-nw'],
+['Op de markt liggen mooie … (rood) appels.',['rode','rood','roode','roden'],'Spelling','Bij het meervoud krijgt het bijvoeglijk naamwoord altijd een e. Rood wordt dan ro-de: de lange o staat aan het eind van het stukje, dus één o.','bijv-nw'],
+['De … naar Utrecht vertrekt om acht uur. Welk woord is goed geschreven?',['trein','trijn','treijn','trien'],'Spelling','Trein schrijf je met ei. Je hoort geen verschil tussen ei en ij, dus dit woord moet je onthouden.','spelling-woorden'],
+['Om tien uur gaan we naar buiten, want dan is het … Welk woord is goed geschreven?',['pauze','pouze','pauzze','paudze'],'Spelling','Pauze schrijf je met au en één z. Leer het samen met andere au-woorden: auto, blauw, pauze.','spelling-woorden'],
+['De vogel vliegt hoog in de … Welk woord is goed geschreven?',['lucht','lught','luct','luchd'],'Spelling','Lucht schrijf je met ch en een t aan het eind, net als nacht en licht.','spelling-woorden'],
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
