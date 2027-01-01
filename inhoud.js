@@ -344,6 +344,13 @@ const T2=[
 ['Welke zin is goed geschreven?',['\'Ik ben moe,\' zei Lisa.','\'Ik ben moe.\' zei Lisa.','\'Ik ben moe\' zei Lisa,','\'ik ben moe,\' zei Lisa.'],'Leestekens','Komt zei Lisa ná wat iemand zegt? Dan zet je een komma vóór het laatste aanhalingsteken. Wat Lisa zegt begint met een hoofdletter.','leestekens'],
 ['Welke zin is goed geschreven?',['De bus was al weg, dus ik moest lopen.','De bus was al weg dus, ik moest lopen.','De bus was, al weg dus ik moest lopen.','De bus was al weg. dus ik moest lopen.'],'Leestekens','Twee hele zinnen met dus, want of maar ertussen: de komma komt vóór dat woord.','komma'],
 ['Welke zin is goed geschreven?',['Toen de bel ging, renden alle kinderen naar buiten.','Toen de bel ging renden, alle kinderen naar buiten.','Toen, de bel ging, renden alle kinderen naar buiten.','Toen de bel ging. Renden alle kinderen naar buiten.'],'Leestekens','Begint de zin met een bijzin (toen de bel ging)? Zet de komma waar de werkwoorden botsen: ging, renden.','komma'],
+['… (worden) jij ook twaalf in maart?',['Word','Wordt','Wort','Wurdt'],'Werkwoordspelling','Jij staat achter de persoonsvorm: dan geen t. Word jij?','ww-tt'],
+['Het … (worden) vanavond koud buiten.',['wordt','word','wort','worden'],'Werkwoordspelling','Het onderwerp is het (net als hij): stam word + t = wordt.','ww-tt'],
+['Hoe … (vinden) jij dit boek?',['vind','vindt','vint','vinden'],'Werkwoordspelling','Jij staat achter de persoonsvorm: geen t. Vind jij?','ww-tt'],
+['Wat … (vinden) je vader van het plan?',['vindt','vind','vint','vinden'],'Werkwoordspelling','Let op: het onderwerp is je vader (hij), niet jij. Dus stam + t: vindt.','ww-tt'],
+['Ik … (antwoorden) altijd meteen op een berichtje.',['antwoord','antwoordt','antwoort','antwoorde'],'Werkwoordspelling','Bij ik schrijf je alleen de stam: ik antwoord.','ww-tt'],
+['Mijn buurmeisje … (rijden) elke dag op de fiets naar school.',['rijdt','rijd','rijt','rijden'],'Werkwoordspelling','Mijn buurmeisje is zij: stam rijd + t = rijdt.','ww-tt'],
+['Het … (lijken) wel of het gaat regenen.',['lijkt','lijk','lijkd','lijken'],'Werkwoordspelling','Het onderwerp is het: stam lijk + t = lijkt.','ww-tt'],
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
