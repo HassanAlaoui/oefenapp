@@ -411,6 +411,12 @@ const T2=[
 ['Welke zin is goed geschreven?',['Hoewel het koud was, gingen we toch zwemmen.','Hoewel het koud was gingen, we toch zwemmen.','Hoewel, het koud was, gingen we toch zwemmen.','Hoewel het koud was. Gingen we toch zwemmen.'],'Leestekens','Hoewel, omdat, als, toen en nadat beginnen een bijzin. Staat die bijzin vooraan? Dan zet je er een komma achter.','komma'],
 ['Welke zin is goed geschreven?',['Tim, kom je even helpen?','Tim kom, je even helpen?','Tim kom je, even helpen?','Tim kom je even, helpen?'],'Leestekens','Spreek je iemand aan met zijn naam? Dan zet je een komma na de naam: Tim, kom je even helpen?','komma'],
 ['Welke zin is goed geschreven?',['Mijn buurvrouw, een echte kattenliefhebber, heeft vier katten.','Mijn buurvrouw een echte kattenliefhebber, heeft vier katten.','Mijn buurvrouw, een echte kattenliefhebber heeft vier katten.','Mijn buurvrouw, een echte, kattenliefhebber heeft vier katten.'],'Leestekens','Een stukje extra uitleg midden in de zin (een echte kattenliefhebber) zet je tussen twee komma\'s.','komma'],
+['Welk verkleinwoord is goed?',['zonnetje','zontje','zonetje','zonje'],'Spelling','Zon heeft een korte o en eindigt op een n. Dan verdubbel je de n en komt er -etje achter: zonnetje, net als pan en pannetje.','verkleinwoord'],
+['Welk verkleinwoord is goed?',['vogeltje','vogelletje','vogeletje','vogelje'],'Spelling','Bij vogel ligt de klemtoon op vo, niet op gel. Dan verdubbel je niets en komt er gewoon -tje achter: vogeltje, net als lepel en lepeltje.','verkleinwoord'],
+['Welk verkleinwoord is goed?',['bezempje','bezemtje','bezemmetje','bezemje'],'Spelling','Na een m komt -pje: bezem wordt bezempje, net als duim en duimpje.','verkleinwoord'],
+['Welk verkleinwoord is goed?',['bordje','bordtje','bortje','bordetje'],'Spelling','Eindigt een woord op een d of t? Dan komt er alleen -je achter: bord wordt bordje, net als hoed en hoedje.','verkleinwoord'],
+['Welk verkleinwoord is goed?',['baby\'tje','babytje','babyetje','babie\'tje'],'Spelling','Baby eindigt op een y. Dan zet je een apostrof voor -tje: baby\'tje. Net zo bij het meervoud: baby\'s.','verkleinwoord'],
+['Welk verkleinwoord is goed?',['cafeetje','café\'tje','cafétje','caféetje'],'Spelling','Café eindigt op een lange e met een streepje. In het verkleinwoord schrijf je twee e\'s zonder streepje en dan -tje: cafeetje.','verkleinwoord'],
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
