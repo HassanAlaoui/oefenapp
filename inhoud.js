@@ -423,6 +423,12 @@ const T2=[
 ['Welk verkleinwoord is goed?',['bordje','bordtje','bortje','bordetje'],'Spelling','Eindigt een woord op een d of t? Dan komt er alleen -je achter: bord wordt bordje, net als hoed en hoedje.','verkleinwoord'],
 ['Welk verkleinwoord is goed?',['baby\'tje','babytje','babyetje','babie\'tje'],'Spelling','Baby eindigt op een y. Dan zet je een apostrof voor -tje: baby\'tje. Net zo bij het meervoud: baby\'s.','verkleinwoord'],
 ['Welk verkleinwoord is goed?',['cafeetje','café\'tje','cafétje','caféetje'],'Spelling','Café eindigt op een lange e met een streepje. In het verkleinwoord schrijf je twee e\'s zonder streepje en dan -tje: cafeetje.','verkleinwoord'],
+['Welk meervoud is goed? Eén kat, twee …',['katten','katen','kats','kat\'s'],'Spelling','Kat heeft een korte a. Dan schrijf je de t dubbel: kat-ten. Met één t lees je ka-ten, met een lange a.','meervoud'],
+['Welk meervoud is goed? Eén straat, twee …',['straten','straaten','stratten','straats'],'Spelling','Je zegt stra-ten. De a staat aan het eind van een klankgroep, dan schrijf je maar één a. Net als boom en bomen.','meervoud'],
+['Welk meervoud is goed? Eén duif, twee …',['duiven','duifen','duiffen','duifs'],'Spelling','Bij duif wordt de f in het meervoud een v: duiven. Net als brief en brieven.','meervoud'],
+['Welke zin is goed geschreven?',['Aan het plein zitten drie cafés.','Aan het plein zitten drie café\'s.','Aan het plein zitten drie cafées.','Aan het plein zitten drie cafeën.'],'Spelling','Café eindigt op een é met een streepje. Dan zet je er alleen een s achter, zonder apostrof: cafés.','meervoud'],
+['Welk meervoud is goed? Eén tafel, twee …',['tafels','tafelen','tafel\'s','tafells'],'Spelling','Eindigt een woord op -el, -em, -en of -er zonder klemtoon? Dan komt er meestal alleen een s achter: tafels, bezems, jongens, emmers.','meervoud'],
+['Welke zin is goed geschreven?',['Alle kinderen van groep 8 gaan mee.','Alle kinds van groep 8 gaan mee.','Alle kinders van groep 8 gaan mee.','Alle kindren van groep 8 gaan mee.'],'Spelling','Kind heeft een bijzonder meervoud: kinderen. Dat moet je gewoon onthouden, net als ei en eieren.','meervoud'],
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
