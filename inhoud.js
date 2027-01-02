@@ -399,6 +399,12 @@ const T2=[
 ['De … naar Utrecht vertrekt om acht uur. Welk woord is goed geschreven?',['trein','trijn','treijn','trien'],'Spelling','Trein schrijf je met ei. Je hoort geen verschil tussen ei en ij, dus dit woord moet je onthouden.','spelling-woorden'],
 ['Om tien uur gaan we naar buiten, want dan is het … Welk woord is goed geschreven?',['pauze','pouze','pauzze','paudze'],'Spelling','Pauze schrijf je met au en één z. Leer het samen met andere au-woorden: auto, blauw, pauze.','spelling-woorden'],
 ['De vogel vliegt hoog in de … Welk woord is goed geschreven?',['lucht','lught','luct','luchd'],'Spelling','Lucht schrijf je met ch en een t aan het eind, net als nacht en licht.','spelling-woorden'],
+['Welk woord is goed geschreven? Brussel is de hoofdstad van …',['België','Belgie','Belgïe','Bëlgie'],'Spelling','Je zegt Bel-gi-e. Zonder trema lees je ie. De trema op de laatste e laat zien dat daar een nieuwe klank begint.','trema'],
+['De juf gaat het werkblad … voor de hele klas. Welk woord is goed geschreven?',['kopiëren','kopieren','kopïeren','kopieëren'],'Spelling','Je zegt ko-pi-e-ren. Zonder trema lees je ie. De trema op de e laat zien dat daar een nieuwe klank begint.','trema'],
+['Welke zin is goed geschreven?',['De wedstrijd is om vijf uur geëindigd.','De wedstrijd is om vijf uur geeindigd.','De wedstrijd is om vijf uur geëindigt.','De wedstrijd is om vijf uur geëndigd.'],'Spelling','Ge + eindigd: dan staan e en ei naast elkaar. De trema laat zien dat je ge-ein-digd zegt. De g zit niet in \'t kofschip, dus een d aan het eind.','trema'],
+['De … (snijden) komkommer ligt op een bord.',['gesneden','gesnijde','gesneedde','gesnede'],'Werkwoordspelling','Snijden is een sterk werkwoord: het voltooid deelwoord is gesneden. Eindigt het op -en, dan komt er geen e bij.','ww-bijv'],
+['We liepen voorzichtig over de … (bevriezen) vijver.',['bevroren','bevrozen','bevriesde','bevroorde'],'Werkwoordspelling','Bevriezen is een sterk werkwoord: het voltooid deelwoord is bevroren. Dat eindigt op -en, dus er komt geen e bij.','ww-bijv'],
+['Na het zwemmen kreeg ik het … (beloven) ijsje.',['beloofde','belooftte','beloofte','belovde'],'Werkwoordspelling','In beloven staat een v, geen f. Daarom is het voltooid deelwoord beloofd, met een d. Voor ijsje komt er een e achter: beloofde.','ww-bijv'],
 ];
 
 /* extra leesteksten in IEP-stijl: eigen teksten */
